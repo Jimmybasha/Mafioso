@@ -1,0 +1,252 @@
+
+@model Undercover.Web.ViewModels.LobbyViewModel
+
+@{
+    ViewData["Title"] = "Game Lobby";
+}
+
+@section Styles {
+    <link rel="stylesheet"
+          href="~/css/pages/lobby.css"
+          asp-append-version="true" />
+}
+
+<div class="lobby-page"
+     data-room-code="@Model.RoomCode"
+     data-player-id="@Model.PlayerId">    <!-- Navigation -->
+   
+    <nav class="lobby-navbar">
+        <a class="brand" href="/">
+            <span class="brand-icon">♠</span>
+            <span>EL<span class="brand-accent">MAFIOSO</span></span>
+        </a>
+
+        <span class="lobby-status">
+            WAITING FOR PLAYERS
+        </span>
+    </nav>
+
+
+    <!-- Main Content -->
+    <main class="lobby-container">
+
+        <div class="lobby-heading">
+            <p class="eyebrow">THE GAME IS ALMOST READY</p>
+
+            <h1>Gather Your <span>Suspects.</span></h1>
+
+            <p class="lobby-description">
+                Invite your friends. Trust no one.
+                The night is about to begin.
+            </p>
+        </div>
+
+
+        <!-- Room Information -->
+        <section class="room-info-card">
+
+            <div class="room-code-section">
+                <p class="section-label">YOUR ROOM CODE</p>
+
+                <h2>@Model.RoomCode</h2>
+
+                <p>Share this code with your friends to invite them.</p>
+            </div>
+
+            <div class="room-player-count">
+               <span class="player-count-number" id="player-count">
+                 @Model.PlayerCount
+                </span>
+
+                <span class="player-count-divider">/</span>
+
+                <span class="player-count-maximum">
+                    @Model.MaximumPlayers
+                </span>
+
+                <p>PLAYERS</p>
+            </div>
+
+        </section>
+
+
+        <!-- Players -->
+        <section class="players-section">
+
+            <div class="players-heading">
+                <div>
+                    <p class="section-label">THE SUSPECTS</p>
+                    <h2>Players in the Room</h2>
+                </div>
+
+               <span class="players-total" id="players-total">
+    @Model.PlayerCount JOINED
+</span>
+            </div>
+
+
+            <div class="players-list" id="players-list" >
+
+                @foreach (var player in Model.Players)
+                {
+                    <div class="player-card">
+
+                        <div class="player-avatar">
+                            @player.Nickname.Substring(0, 1).ToUpper()
+                        </div>
+
+                        <div class="player-details">
+                            <span class="player-name">
+                                @player.Nickname
+                            </span>
+
+                            @if (player.IsHost)
+                            {
+                                <span class="host-label">HOST</span>
+                            }
+                        </div>
+
+                        <span class="player-connected">
+                            CONNECTED
+                        </span>
+
+                    </div>
+                }
+
+            </div>
+
+        </section>
+
+
+        <!-- Waiting Message -->
+        <div class="waiting-message">
+
+            <span class="waiting-indicator"></span>
+
+            <p>Waiting for more players to join...</p>
+
+        </div>
+
+    </main>
+
+</div>
+
+@section Scripts {
+
+    <script src="https://cdn.jsdelivr.net/npm/@@microsoft/signalr@10.0.0/dist/browser/signalr.min.js"></script>
+
+    <script>
+
+        // Get the lobby information from the HTML.
+        const lobbyPage = document.querySelector(".lobby-page");
+
+        const roomCode = lobbyPage.dataset.roomCode;
+        const playerId = lobbyPage.dataset.playerId;
+
+
+        // Create our SignalR connection.
+        const connection = new signalR.HubConnectionBuilder()
+            .withUrl("/gameHub")
+            .withAutomaticReconnect()
+            .build();
+
+
+        // Connect to the server and join the room group.
+        async function connectToRoom() {
+
+            try {
+
+                await connection.start();
+
+                console.log("SignalR connected successfully!");
+
+                await connection.invoke(
+                    "JoinRoom",
+                    roomCode,
+                    playerId
+                );
+
+                console.log("Successfully joined room:", roomCode);
+
+            }
+            catch (error) {
+
+                console.error("SignalR connection error:", error);
+
+            }
+
+        }
+
+// Listen for updated player lists from the server.
+
+connection.on("PlayersUpdated", function (players) {
+
+    console.log("Received updated players:", players);
+
+    // Find the HTML elements we need to update.
+    const playersList = document.getElementById("players-list");
+    const playerCount = document.getElementById("player-count");
+    const playersTotal = document.getElementById("players-total");
+
+    // Update the player counts.
+    playerCount.textContent = players.length;
+    playersTotal.textContent = `${players.length} JOINED`;
+
+    // Remove the old player cards.
+    playersList.innerHTML = "";
+
+    // Generate a new card for every player.
+    players.forEach(function (player) {
+
+        const playerCard = document.createElement("div");
+        playerCard.className = "player-card";
+
+        // Player avatar.
+        const avatar = document.createElement("div");
+        avatar.className = "player-avatar";
+        avatar.textContent = player.nickname.charAt(0).toUpperCase();
+
+        // Player information.
+        const playerDetails = document.createElement("div");
+        playerDetails.className = "player-details";
+
+        const playerName = document.createElement("span");
+        playerName.className = "player-name";
+        playerName.textContent = player.nickname;
+
+        playerDetails.appendChild(playerName);
+
+        // Display HOST label when applicable.
+        if (player.isHost) {
+
+            const hostLabel = document.createElement("span");
+            hostLabel.className = "host-label";
+            hostLabel.textContent = "HOST";
+
+            playerDetails.appendChild(hostLabel);
+        }
+
+        // Connection status.
+        const connectionStatus = document.createElement("span");
+        connectionStatus.className = "player-connected";
+        connectionStatus.textContent = "CONNECTED";
+
+        // Assemble the player card.
+        playerCard.appendChild(avatar);
+        playerCard.appendChild(playerDetails);
+        playerCard.appendChild(connectionStatus);
+
+        // Add the card to the players list.
+        playersList.appendChild(playerCard);
+
+    });
+
+});
+
+
+        // Start everything.
+        connectToRoom();
+
+    </script>
+
+}

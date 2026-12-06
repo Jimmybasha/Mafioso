@@ -1,0 +1,857 @@
+﻿
+@{
+    ViewData["Title"] = "The Game Begins";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/home.css" asp-append-version="true" />
+}
+
+<div class="landing-page">
+
+    <!-- NAVIGATION -->
+    <nav class="navbar">
+        <a class="brand" href="/">
+            <span class="brand-icon">♠</span>
+            <span>EL<span class="brand-accent">MAFIOSO</span></span>
+        </a>
+
+        <div class="nav-links">
+            <a href="#how-to-play">How to Play</a>
+            <a href="#about">About</a>
+        </div>
+
+        <a href="#play" class="nav-play">
+            Enter the Game <span>↗</span>
+        </a>
+    </nav>
+
+
+    <!-- HERO SECTION -->
+    <section class="hero">
+
+        <div class="hero-content">
+
+            <div class="eyebrow">
+                <span class="eyebrow-line"></span>
+                THE CITY NEVER SLEEPS
+                <span class="eyebrow-line"></span>
+            </div>
+
+            <h1>
+                TRUST<br />
+                <span>NO ONE.</span>
+            </h1>
+
+            <p class="hero-description">
+                Friends become enemies. Lies become weapons.
+                Every vote could be your last.
+                <strong>Who will survive the night?</strong>
+            </p>
+
+<!-- MAIN ACTIONS -->
+<div class="hero-actions" id="play">
+
+    <button type="button"
+            id="create-room-btn">
+        <span>Create a Room</span>
+        <span class="btn-arrow">↗</span>
+    </button>
+
+</div>
+
+ <!-- ROOM CREATION PANEL -->
+            <div class="nickname-section" id="nickname-section" hidden>
+
+                <label for="nickname-input">
+                    CHOOSE YOUR IDENTITY
+                </label>
+
+                <div class="room-input-wrapper">
+                    <input type="text"
+                           id="nickname-input"
+                           maxlength="20"
+                           placeholder="ENTER YOUR NICKNAME"
+                           autocomplete="off" />
+                </div>
+
+
+                <div class="game-settings">
+
+                    <h3>ROOM CONFIGURATION</h3>
+
+                    <!-- MAXIMUM PLAYERS -->
+                    <div class="setting-group">
+
+                        <label for="max-players">
+                            MAXIMUM PLAYERS:
+                            <span id="max-players-value">8</span>
+                        </label>
+
+                        <input type="range"
+                               id="max-players"
+                               min="4"
+                               max="12"
+                               value="8" />
+
+                    </div>
+
+
+                    <!-- ROLE DISTRIBUTION -->
+                    <h3>ROLE DISTRIBUTION</h3>
+
+                    <div class="role-settings">
+
+                        <!-- MAFIA -->
+                        <div class="role-setting">
+
+                            <div class="role-info">
+                                <strong>MAFIA</strong>
+                                <span>The criminals</span>
+                            </div>
+
+                            <div class="role-controls">
+
+                                <button type="button"
+                                        class="role-adjust"
+                                        data-target="mafia-count"
+                                        data-step="-1">−</button>
+
+                                <input type="number"
+                                       id="mafia-count"
+                                       min="1"
+                                       value="1"
+                                       readonly />
+
+                                <button type="button"
+                                        class="role-adjust"
+                                        data-target="mafia-count"
+                                        data-step="1">+</button>
+
+                            </div>
+                        </div>
+
+
+                        <!-- DETECTIVES -->
+                        <div class="role-setting">
+
+                            <div class="role-info">
+                                <strong>DETECTIVES</strong>
+                                <span>Investigate players</span>
+                            </div>
+
+                            <div class="role-controls">
+
+                                <button type="button"
+                                        class="role-adjust"
+                                        data-target="detective-count"
+                                        data-step="-1">−</button>
+
+                                <input type="number"
+                                       id="detective-count"
+                                       min="0"
+                                       value="0"
+                                       readonly />
+
+                                <button type="button"
+                                        class="role-adjust"
+                                        data-target="detective-count"
+                                        data-step="1">+</button>
+
+                            </div>
+                        </div>
+
+
+                        <!-- DOCTORS -->
+                        <div class="role-setting">
+
+                            <div class="role-info">
+                                <strong>DOCTORS</strong>
+                                <span>Protect players</span>
+                            </div>
+
+                            <div class="role-controls">
+
+                                <button type="button"
+                                        class="role-adjust"
+                                        data-target="doctor-count"
+                                        data-step="-1">−</button>
+
+                                <input type="number"
+                                       id="doctor-count"
+                                       min="0"
+                                       value="0"
+                                       readonly />
+
+                                <button type="button"
+                                        class="role-adjust"
+                                        data-target="doctor-count"
+                                        data-step="1">+</button>
+
+                            </div>
+                        </div>
+
+
+                        <!-- LAWYERS -->
+                        <div class="role-setting">
+
+                            <div class="role-info">
+                                <strong>LAWYERS</strong>
+                                <span>Secretly support Mafia</span>
+                            </div>
+
+                            <div class="role-controls">
+
+                                <button type="button"
+                                        class="role-adjust"
+                                        data-target="lawyer-count"
+                                        data-step="-1">−</button>
+
+                                <input type="number"
+                                       id="lawyer-count"
+                                       min="0"
+                                       max="1"
+                                       value="0"
+                                       readonly />
+
+                                <button type="button"
+                                        class="role-adjust"
+                                        data-target="lawyer-count"
+                                        data-step="1">+</button>
+
+                            </div>
+                        </div>
+
+                    </div>
+
+
+                    <!-- AUTOMATIC CIVILIAN CALCULATION -->
+                    <div class="civilian-setting">
+                        <strong>CIVILIANS</strong>
+                        <span id="civilian-count">7</span>
+                        <span>Remaining players</span>
+                    </div>
+
+
+                    <!-- CONFIGURATION ERRORS -->
+                    <p id="configuration-error" role="alert"></p>
+
+
+                    <!-- ACTUAL ROOM CREATION BUTTON -->
+                    <button type="button"
+                            id="confirm-create-room"
+                            class="confirm-room-button">
+                        CREATE ROOM <span>↗</span>
+                    </button>
+
+                    <!-- SERVER / ROOM CREATION ERRORS -->
+                    <p id="room-error" role="alert"></p>
+
+                </div>
+
+            </div>
+
+<!-- JOIN ROOM SECTION -->
+<div class="join-room-section">
+
+    <h3>Joining the Game?</h3>
+
+    <p>Enter your nickname and the room code shared by your host.</p>
+
+    <input type="text"
+           id="join-nickname"
+           placeholder="Your nickname"
+           maxlength="20"
+           autocomplete="off" />
+
+    <input type="text"
+           id="join-room-code"
+           placeholder="Enter room code"
+           maxlength="6"
+           autocomplete="off" />
+
+    <button type="button" id="join-room-btn">
+        Join Room
+    </button>
+
+    <p id="join-room-error"></p>
+
+</div>
+            </div>
+
+
+           
+
+
+
+        </div>
+
+
+        <!-- HERO FOOTER -->
+        <div class="hero-bottom">
+            <span>EST. AFTER DARK</span>
+            <span>ONE CITY. MANY SECRETS.</span>
+            <span>TRUST IS A LUXURY.</span>
+        </div>
+
+    </section>
+
+
+    <!-- HOW TO PLAY -->
+    <section class="how-to-play" id="how-to-play">
+
+        <div class="section-heading">
+            <span>01 — THE RULES</span>
+
+            <h2>THE NIGHT HAS RULES.</h2>
+
+            <p>
+                One city. A group of friends.
+                And someone hiding in plain sight.
+            </p>
+        </div>
+
+
+        <div class="steps">
+
+            <article class="step">
+                <span class="step-number">01</span>
+                <h3>Gather Your Crew</h3>
+                <p>
+                    Create a private room and invite your friends
+                    using a unique room code.
+                </p>
+            </article>
+
+            <article class="step">
+                <span class="step-number">02</span>
+                <h3>Know Your Role</h3>
+                <p>
+                    Receive your secret identity.
+                    Mafia, Detective, Doctor or Civilian.
+                </p>
+            </article>
+
+            <article class="step">
+                <span class="step-number">03</span>
+                <h3>Survive the Night</h3>
+                <p>
+                    Discuss, investigate, deceive and vote.
+                    Trust no one.
+                </p>
+            </article>
+
+        </div>
+
+    </section>
+
+
+    <!-- FOOTER -->
+    <footer class="footer" id="about">
+
+        <a class="brand" href="/">
+            <span class="brand-icon">♠</span>
+            <span>EL<span class="brand-accent">MAFIOSO</span></span>
+        </a>
+
+        <span>THE CITY NEVER FORGETS.</span>
+
+        <span>© 2026 ELMAFIOSO</span>
+
+    </footer>
+
+</div>
+
+
+@section Scripts {
+
+    <script>
+
+        // =========================================
+        // HTML ELEMENTS
+        // =========================================
+const joinNicknameInput =
+    document.getElementById("join-nickname");
+
+const joinRoomCodeInput =
+    document.getElementById("join-room-code");
+
+const joinRoomButton =
+    document.getElementById("join-room-btn");
+
+const joinRoomError =
+    document.getElementById("join-room-error");
+        const createRoomButton =
+            document.getElementById("create-room-btn");
+
+        const nicknameSection =
+            document.getElementById("nickname-section");
+
+        const nicknameInput =
+            document.getElementById("nickname-input");
+
+        const confirmButton =
+            document.getElementById("confirm-create-room");
+
+        const errorMessage =
+            document.getElementById("room-error");
+
+        const maxPlayersInput =
+            document.getElementById("max-players");
+
+        const maxPlayersValue =
+            document.getElementById("max-players-value");
+
+        const mafiaInput =
+            document.getElementById("mafia-count");
+
+        const detectiveInput =
+            document.getElementById("detective-count");
+
+        const doctorInput =
+            document.getElementById("doctor-count");
+
+        const lawyerInput =
+            document.getElementById("lawyer-count");
+
+        const civilianValue =
+            document.getElementById("civilian-count");
+
+        const configurationError =
+            document.getElementById("configuration-error");
+
+
+        // =========================================
+        // OPEN ROOM CONFIGURATION
+        // =========================================
+
+        createRoomButton.addEventListener("click", () => {
+
+            nicknameSection.hidden = false;
+
+            nicknameInput.focus();
+
+        });
+
+
+        // =========================================
+        // CLOSE WHEN CLICKING OUTSIDE
+        // =========================================
+
+        document.addEventListener("click", (event) => {
+
+            const clickedInsideForm =
+                nicknameSection.contains(event.target);
+
+            const clickedCreateButton =
+                createRoomButton.contains(event.target);
+
+            if (
+                !nicknameSection.hidden &&
+                !clickedInsideForm &&
+                !clickedCreateButton
+            ) {
+
+                nicknameSection.hidden = true;
+
+            }
+
+        });
+
+
+        // =========================================
+        // UPDATE ROOM CONFIGURATION
+        // =========================================
+
+        function updateConfiguration() {
+
+            const maxPlayers =
+                Number(maxPlayersInput.value);
+
+            const mafia =
+                Number(mafiaInput.value);
+
+            const detectives =
+                Number(detectiveInput.value);
+
+            const doctors =
+                Number(doctorInput.value);
+
+
+            // Lawyers cannot outnumber Mafia.
+            lawyerInput.max = mafia;
+
+
+            // Reduce Lawyers if Mafia count decreases.
+            if (Number(lawyerInput.value) > mafia) {
+
+                lawyerInput.value = mafia;
+
+            }
+
+            const lawyers =
+                Number(lawyerInput.value);
+
+
+            // Calculate Civilians.
+            const totalSpecialRoles =
+                mafia + detectives + doctors + lawyers;
+
+            const civilians =
+                maxPlayers - totalSpecialRoles;
+
+
+            // Update the interface.
+            maxPlayersValue.textContent = maxPlayers;
+
+            civilianValue.textContent = civilians;
+
+
+            // Validate configuration.
+            let error = "";
+
+            if (mafia < 1) {
+
+                error = "At least one Mafia is required.";
+
+            } else if (
+                detectives < 0 ||
+                doctors < 0 ||
+                lawyers < 0 ||
+                lawyers > mafia
+            ) {
+
+                error = "Invalid role count.";
+
+            } else if (civilians < 1) {
+
+                error = "You must leave at least one Civilian.";
+
+            }
+
+
+            configurationError.textContent = error;
+
+            confirmButton.disabled = error !== "";
+
+            return error === "";
+
+        }
+
+
+        // =========================================
+        // MAXIMUM PLAYER SLIDER
+        // =========================================
+
+        maxPlayersInput.addEventListener(
+            "input",
+            updateConfiguration
+        );
+
+
+        // =========================================
+        // ROLE PLUS / MINUS BUTTONS
+        // =========================================
+
+        document.querySelectorAll(".role-adjust").forEach(button => {
+
+            button.addEventListener("click", () => {
+
+                const targetId = button.dataset.target;
+
+                const step = Number(button.dataset.step);
+
+                const input = document.getElementById(targetId);
+
+
+                const currentValue = Number(input.value);
+
+                const minimum = Number(input.min);
+
+                const maximum = input.max === ""
+                    ? Infinity
+                    : Number(input.max);
+
+
+                const newValue = currentValue + step;
+
+
+                // Check the role's minimum and maximum.
+                if (
+                    newValue < minimum ||
+                    newValue > maximum
+                ) {
+
+                    return;
+
+                }
+
+
+                // Calculate currently assigned special roles.
+                const totalSpecialRoles =
+                    Number(mafiaInput.value) +
+                    Number(detectiveInput.value) +
+                    Number(doctorInput.value) +
+                    Number(lawyerInput.value);
+
+
+                const maxPlayers =
+                    Number(maxPlayersInput.value);
+
+
+                // Always leave at least one Civilian.
+                if (
+                    step > 0 &&
+                    totalSpecialRoles >= maxPlayers - 1
+                ) {
+
+                    return;
+
+                }
+
+
+                input.value = newValue;
+
+                updateConfiguration();
+
+            });
+
+        });
+
+
+        // =========================================
+        // CREATE ROOM - BACKEND REQUEST
+        // =========================================
+
+        confirmButton.addEventListener("click", async () => {
+
+            console.log("CREATE ROOM BUTTON CLICKED");
+
+
+            // Clear previous errors.
+            errorMessage.textContent = "";
+
+            configurationError.textContent = "";
+
+
+            // Get nickname.
+            const nickname = nicknameInput.value.trim();
+
+
+            // Validate nickname.
+            if (!nickname) {
+
+                errorMessage.textContent =
+                    "Please enter a nickname.";
+
+                nicknameInput.focus();
+
+                return;
+
+            }
+
+
+            if (nickname.length > 20) {
+
+                errorMessage.textContent =
+                    "Nickname cannot exceed 20 characters.";
+
+                return;
+
+            }
+
+
+            // Validate role configuration.
+            if (!updateConfiguration()) {
+
+                return;
+
+            }
+
+
+            // Prevent repeated submissions.
+            confirmButton.disabled = true;
+
+
+            try {
+
+                console.log("Sending room creation request...");
+
+
+                // Send configuration to RoomController.
+                const response = await fetch("/Room/Create", {
+
+                    method: "POST",
+
+                    headers: {
+
+                        "Content-Type":
+                            "application/x-www-form-urlencoded"
+
+                    },
+
+                    body: new URLSearchParams({
+
+                        nickname: nickname,
+
+                        maxPlayers: maxPlayersInput.value,
+
+                        mafiaCount: mafiaInput.value,
+
+                        detectiveCount: detectiveInput.value,
+
+                        doctorCount: doctorInput.value,
+
+                        lawyerCount: lawyerInput.value
+
+                    })
+
+                });
+
+
+                // Handle backend errors.
+                if (!response.ok) {
+
+                    const error = await response.text();
+
+                    throw new Error(error);
+
+                }
+
+
+                // Read successful response.
+                const room = await response.json();
+
+                // Display room code.
+               window.location.href =
+               `${room.lobbyUrl}&playerId=${encodeURIComponent(room.playerId)}`;
+
+
+            } catch (error) {
+
+                console.error("Room creation failed:", error);
+
+                errorMessage.textContent = error.message;
+
+
+            } finally {
+
+                // Re-enable the button.
+                confirmButton.disabled = false;
+ 
+            }
+
+        });
+
+
+        // =========================================
+        // INITIAL CONFIGURATION
+        // =========================================
+
+        updateConfiguration();
+
+// =========================================
+// JOIN ROOM
+// =========================================
+
+joinRoomButton.addEventListener("click", async () => {
+
+    // 1. Clear previous errors.
+    joinRoomError.textContent = "";
+
+    // 2. Get the user's input.
+    const nickname = joinNicknameInput.value.trim();
+
+    const roomCode = joinRoomCodeInput.value
+        .trim()
+        .toUpperCase();
+
+    // 3. Validate nickname.
+    if (!nickname) {
+
+        joinRoomError.textContent =
+            "Please enter your nickname.";
+
+        joinNicknameInput.focus();
+
+        return;
+    }
+
+    if (nickname.length > 20) {
+
+        joinRoomError.textContent =
+            "Nickname cannot exceed 20 characters.";
+
+        return;
+    }
+
+    // 4. Validate room code.
+    if (!roomCode) {
+
+        joinRoomError.textContent =
+            "Please enter a room code.";
+
+        joinRoomCodeInput.focus();
+
+        return;
+    }
+
+    if (roomCode.length !== 6) {
+
+        joinRoomError.textContent =
+            "Room code must contain 6 characters.";
+
+        return;
+    }
+
+    // 5. Prevent repeated clicks.
+    joinRoomButton.disabled = true;
+
+    try {
+
+        // 6. Send the joining request to the backend.
+        const response = await fetch("/Room/Join", {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type":
+                    "application/x-www-form-urlencoded"
+            },
+
+            body: new URLSearchParams({
+                nickname: nickname,
+                roomCode: roomCode
+            })
+
+        });
+
+        // 7. Handle backend errors.
+        if (!response.ok) {
+
+            const error = await response.text();
+
+            throw new Error(error);
+        }
+
+        // 8. Navigate to the Lobby.
+        window.location.href = response.url;
+
+    } catch (error) {
+
+        console.error("Joining room failed:", error);
+
+        joinRoomError.textContent = error.message;
+
+    } finally {
+
+        // 9. Allow another attempt.
+        joinRoomButton.disabled = false;
+
+    }
+
+});
+
+    </script>
+
+}

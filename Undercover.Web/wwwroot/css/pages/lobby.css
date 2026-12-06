@@ -1,0 +1,321 @@
+
+/* =========================================
+   LOBBY PAGE
+========================================= */
+
+.lobby-page {
+    min-height: 100vh;
+    background:
+        radial-gradient(
+            circle at 50% 0%,
+            rgba(128, 20, 35, 0.16),
+            transparent 45%
+        ),
+        var(--background);
+
+    color: var(--text);
+    padding: 0 7%;
+}
+
+
+/* =========================================
+   NAVIGATION
+========================================= */
+
+.lobby-navbar {
+    height: 90px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    border-bottom: 1px solid var(--border);
+}
+
+.lobby-navbar .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    color: var(--text);
+    text-decoration: none;
+
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+
+.brand-icon {
+    color: var(--red);
+    font-size: 28px;
+}
+
+.brand-accent {
+    color: var(--red);
+}
+
+.lobby-status {
+    color: var(--gold);
+    font-size: 11px;
+    letter-spacing: 2px;
+    font-weight: 700;
+}
+
+
+/* =========================================
+   MAIN CONTENT
+========================================= */
+
+.lobby-container {
+    max-width: 950px;
+    margin: 0 auto;
+    padding: 75px 0;
+}
+
+.lobby-heading {
+    text-align: center;
+    margin-bottom: 55px;
+}
+
+.eyebrow,
+.section-label {
+    color: var(--red-light);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+
+.lobby-heading h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(42px, 6vw, 64px);
+    font-weight: 600;
+    margin: 15px 0;
+}
+
+.lobby-heading h1 span {
+    color: var(--red);
+}
+
+.lobby-description {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+
+/* =========================================
+   ROOM INFORMATION
+========================================= */
+
+.room-info-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    padding: 35px 40px;
+
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+
+    margin-bottom: 55px;
+}
+
+.room-code-section h2 {
+    font-size: 38px;
+    letter-spacing: 7px;
+    margin: 12px 0;
+    color: var(--gold);
+}
+
+.room-code-section p:last-child {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.room-player-count {
+    display: flex;
+    align-items: baseline;
+    gap: 5px;
+}
+
+.player-count-number {
+    font-size: 38px;
+    font-weight: 700;
+    color: var(--text);
+}
+
+.player-count-divider,
+.player-count-maximum {
+    font-size: 22px;
+    color: var(--muted);
+}
+
+.room-player-count p {
+    margin-left: 8px;
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--gold);
+}
+
+
+/* =========================================
+   PLAYER LIST
+========================================= */
+
+.players-section {
+    margin-bottom: 35px;
+}
+
+.players-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 22px;
+}
+
+.players-heading h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 30px;
+    margin-top: 8px;
+}
+
+.players-total {
+    color: var(--muted);
+    font-size: 11px;
+    letter-spacing: 1px;
+}
+
+.players-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.player-card {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+
+    padding: 18px;
+
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+}
+
+.player-avatar {
+    width: 42px;
+    height: 42px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 50%;
+
+    background: rgba(128, 20, 35, 0.2);
+    color: var(--red-light);
+
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.player-details {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    flex: 1;
+}
+
+.player-name {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.host-label {
+    color: var(--gold);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.player-connected {
+    color: #75b98b;
+    font-size: 9px;
+    letter-spacing: 1px;
+}
+
+
+/* =========================================
+   WAITING MESSAGE
+========================================= */
+
+.waiting-message {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+
+    padding: 25px;
+
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.waiting-indicator {
+    width: 8px;
+    height: 8px;
+
+    background: var(--gold);
+    border-radius: 50%;
+
+    animation: waitingPulse 1.5s infinite;
+}
+
+@keyframes waitingPulse {
+    0%, 100% {
+        opacity: 1;
+        box-shadow: 0 0 0 0 rgba(197, 160, 89, 0.4);
+    }
+
+    50% {
+        opacity: 0.5;
+        box-shadow: 0 0 0 7px rgba(197, 160, 89, 0);
+    }
+}
+
+
+/* =========================================
+   RESPONSIVE DESIGN
+========================================= */
+
+@media (max-width: 650px) {
+
+    .lobby-page {
+        padding: 0 5%;
+    }
+
+    .lobby-container {
+        padding: 45px 0;
+    }
+
+    .room-info-card {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 30px;
+        padding: 25px;
+    }
+
+    .players-list {
+        grid-template-columns: 1fr;
+    }
+
+    .lobby-status {
+        font-size: 9px;
+    }
+
+    .players-heading h2 {
+        font-size: 25px;
+    }
+
+}

@@ -1,0 +1,12 @@
+
+### Create a game room
+POST http://localhost:5109/Room/Create
+Content-Type: application/x-www-form-urlencoded
+
+nickname=Jimmy
+
+
+
+
+### Get room details
+GET http://localhost:5109/Room/Details?code=E48WP

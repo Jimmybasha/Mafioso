@@ -1,0 +1,581 @@
+
+/* =========================================
+   ROOM CREATION PANEL
+========================================= */
+
+.nickname-section {
+    width: min(100%, 540px);
+    margin: 55px auto 30px;
+    padding: 32px;
+    background:
+        linear-gradient(145deg, rgba(157, 41, 45, 0.08), transparent 45%),
+        var(--surface);
+    border: 1px solid var(--border);
+    border-top: 2px solid var(--gold);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+    animation: panel-appear 0.4s ease;
+}
+
+.nickname-section[hidden] {
+    display: none !important;
+}
+
+.nickname-section > label {
+    display: block;
+    margin-bottom: 12px;
+    color: var(--gold);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 3px;
+}
+
+/* Nickname input */
+
+.nickname-section .room-input-wrapper {
+    margin-bottom: 30px;
+}
+
+.nickname-section .room-input-wrapper input {
+    width: 100%;
+    padding: 15px 17px;
+    background: var(--background);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 13px;
+    letter-spacing: 1.5px;
+    outline: none;
+    transition: border-color 0.25s, box-shadow 0.25s;
+}
+
+.nickname-section .room-input-wrapper input::placeholder {
+    color: var(--muted);
+}
+
+.nickname-section .room-input-wrapper input:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(185, 154, 104, 0.08);
+}
+
+/* =========================================
+   GAME SETTINGS
+========================================= */
+
+.game-settings {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.game-settings h3 {
+    margin: 10px 0 0;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+    color: var(--gold);
+    font-family: "Cormorant Garamond", serif;
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: 2px;
+}
+
+/* Maximum players */
+
+.setting-group {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.setting-group > label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+}
+
+#max-players-value {
+    color: var(--text);
+    font-size: 16px;
+}
+
+#max-players {
+    width: 100%;
+    height: 5px;
+    appearance: none;
+    -webkit-appearance: none;
+    background: linear-gradient(
+        to right,
+        var(--red),
+        var(--gold)
+    );
+    border-radius: 10px;
+    outline: none;
+    cursor: pointer;
+}
+
+#max-players::-webkit-slider-thumb {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 17px;
+    height: 17px;
+    background: var(--text);
+    border: 3px solid var(--red);
+    border-radius: 50%;
+    box-shadow: 0 0 10px rgba(193, 59, 64, 0.4);
+    cursor: grab;
+}
+
+#max-players::-moz-range-thumb {
+    width: 12px;
+    height: 12px;
+    background: var(--text);
+    border: 3px solid var(--red);
+    border-radius: 50%;
+    cursor: grab;
+}
+
+/* =========================================
+   ROLE DISTRIBUTION
+========================================= */
+
+.role-settings {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.role-setting {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding: 15px 16px;
+    background: var(--background);
+    border: 1px solid var(--border);
+    transition: border-color 0.25s, background 0.25s;
+}
+
+.role-setting:hover {
+    background: var(--surface-light);
+    border-color: rgba(185, 154, 104, 0.35);
+}
+
+.role-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.role-info strong {
+    color: var(--text);
+    font-size: 12px;
+    letter-spacing: 1.5px;
+}
+
+.role-info span {
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.role-controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.role-controls button {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 30px;
+    height: 30px;
+    background: var(--surface-light);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-size: 19px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.role-controls button:hover {
+    background: var(--red);
+    border-color: var(--red-light);
+    color: white;
+}
+
+.role-controls button:active {
+    transform: scale(0.92);
+}
+
+.role-controls input {
+    width: 24px;
+    padding: 0;
+    background: transparent;
+    border: none;
+    color: var(--gold);
+    font-size: 15px;
+    font-weight: 700;
+    text-align: center;
+    outline: none;
+    appearance: textfield;
+    -moz-appearance: textfield;
+}
+
+.role-controls input::-webkit-inner-spin-button,
+.role-controls input::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+/* =========================================
+   CIVILIAN COUNTER
+========================================= */
+
+.civilian-setting {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 17px;
+    background: rgba(185, 154, 104, 0.07);
+    border: 1px solid rgba(185, 154, 104, 0.2);
+}
+
+.civilian-setting strong {
+    color: var(--text);
+    font-size: 11px;
+    letter-spacing: 1.5px;
+}
+
+#civilian-count {
+    color: var(--gold);
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.civilian-setting > span:last-child {
+    margin-left: auto;
+    color: var(--muted);
+    font-size: 10px;
+}
+
+/* =========================================
+   VALIDATION MESSAGES
+========================================= */
+
+#configuration-error,
+#room-error {
+    min-height: 0;
+    margin: 0;
+    color: #d96b6b;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+#configuration-error:empty,
+#room-error:empty {
+    display: none;
+}
+
+/* =========================================
+   CREATE ROOM BUTTON
+========================================= */
+#create-room-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    width: fit-content;
+    flex: 0 0 auto;
+
+    padding: 14px 28px;
+
+    background: var(--red);
+    border: 1px solid var(--red);
+    border-radius: 3px;
+
+    color: var(--text);
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+
+    cursor: pointer;
+    transition: all 0.25s ease;
+}
+
+#create-room-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 18px rgba(157, 41, 45, 0.3);
+}
+/* =========================================
+   CREATE ROOM BUTTON
+========================================= */
+
+#confirm-create-room {
+    width: 100%;
+    max-width: 260px;
+
+    display: block;
+    margin: 10px auto 0;
+
+    padding: 13px 24px;
+
+    background: var(--red);
+    border: 1px solid var(--red);
+    border-radius: 3px;
+
+    color: var(--text);
+    font-family: inherit;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+
+    cursor: pointer;
+
+    transition: all 0.25s ease;
+}
+
+#confirm-create-room:hover:not(:disabled) {
+    background: var(--red-light);
+    border-color: var(--red-light);
+    box-shadow: 0 5px 18px rgba(157, 41, 45, 0.25);
+    transform: translateY(-2px);
+}
+
+#confirm-create-room:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+
+#confirm-create-room:hover:not(:disabled) {
+    background: var(--red-light);
+    border-color: var(--red-light);
+    box-shadow: 0 8px 25px rgba(157, 41, 45, 0.25);
+    transform: translateY(-2px);
+}
+
+#confirm-create-room:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+/* =========================================
+   ANIMATION
+========================================= */
+
+@keyframes panel-appear {
+    from {
+        opacity: 0;
+        transform: translateY(15px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* =========================================
+   JOIN ROOM SECTION
+========================================= */
+
+.join-room-section {
+    width: min(100%, 540px);
+    margin: 35px auto 55px;
+    padding: 32px;
+
+    background:
+        linear-gradient(
+            145deg,
+            rgba(157, 41, 45, 0.06),
+            transparent 55%
+        ),
+        var(--surface);
+
+    border: 1px solid var(--border);
+    border-top: 2px solid var(--red);
+
+    box-shadow: 0 15px 45px rgba(0, 0, 0, 0.25);
+
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.join-room-section h3 {
+    margin: 0;
+
+    color: var(--gold);
+
+    font-family: "Cormorant Garamond", serif;
+    font-size: 27px;
+    font-weight: 600;
+}
+
+.join-room-section > p:not(#join-room-error) {
+    margin: 0 0 10px;
+
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.join-room-section input {
+    width: 100%;
+    padding: 15px 17px;
+
+    background: var(--background);
+    border: 1px solid var(--border);
+
+    color: var(--text);
+    font-family: inherit;
+    font-size: 13px;
+    letter-spacing: 1px;
+
+    outline: none;
+
+    transition:
+        border-color 0.25s,
+        box-shadow 0.25s;
+}
+
+.join-room-section input::placeholder {
+    color: var(--muted);
+}
+
+.join-room-section input:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(185, 154, 104, 0.08);
+}
+
+/* Room code input */
+
+#join-room-code {
+    text-transform: uppercase;
+    letter-spacing: 4px;
+}
+
+/* Join button */
+
+#join-room-btn {
+    width: 100%;
+    padding: 16px;
+
+    background: transparent;
+    border: 1px solid var(--gold);
+
+    color: var(--gold);
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+
+    cursor: pointer;
+
+    transition: all 0.25s;
+}
+
+#join-room-btn:hover:not(:disabled) {
+    background: var(--gold);
+    color: var(--background);
+
+    box-shadow: 0 8px 25px rgba(185, 154, 104, 0.15);
+    transform: translateY(-2px);
+}
+
+#join-room-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+/* Join errors */
+
+#join-room-error {
+    margin: 0;
+
+    color: #d96b6b;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+#join-room-error:empty {
+    display: none;
+}
+
+
+/* =========================================
+   JOIN ROOM RESPONSIVE DESIGN
+========================================= */
+
+@media (max-width: 768px) {
+    .join-room-section {
+        width: 100%;
+        padding: 25px 20px;
+        margin-top: 30px;
+    }
+}
+
+@media (max-width: 400px) {
+    .join-room-section {
+        padding: 22px 15px;
+    }
+}
+
+
+/* =========================================
+   RESPONSIVE DESIGN
+========================================= */
+
+@media (max-width: 768px) {
+    .nickname-section {
+        width: 100%;
+        margin-top: 35px;
+        padding: 25px 20px;
+    }
+}
+
+@media (max-width: 400px) {
+    .nickname-section {
+        padding: 22px 15px;
+    }
+
+    .role-setting {
+        padding: 13px 11px;
+    }
+
+    .role-controls {
+        gap: 8px;
+    }
+}
+/* =========================================
+   RESPONSIVE ROOM CREATION PANEL
+========================================= */
+
+.nickname-section {
+    box-sizing: border-box;
+    width: min(540px, calc(100% - 30px));
+    margin: 55px auto 30px;
+    position: relative;
+    left: auto;
+    right: auto;
+    transform: none;
+}
+
+@media (max-width: 768px) {
+    .nickname-section {
+        width: calc(100% - 30px);
+        max-width: 540px;
+        margin: 35px auto 30px;
+        padding: 25px 20px;
+    }
+}
+
+@media (max-width: 400px) {
+    .nickname-section {
+        padding: 22px 15px;
+    }
+}

@@ -1,0 +1,5 @@
+<Solution>
+  <Folder Name="/Undercover.Web/">
+    <Project Path="Undercover.Web/Undercover.web.csproj" />
+  </Folder>
+</Solution>
