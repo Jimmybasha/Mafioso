@@ -1,5 +1,5 @@
 <Solution>
   <Folder Name="/Undercover.Web/">
-    <Project Path="Undercover.Web/Undercover.web.csproj" />
+    <Project Path="ElMafioso.Web/Undercover.Web.csproj" />
   </Folder>
 </Solution>

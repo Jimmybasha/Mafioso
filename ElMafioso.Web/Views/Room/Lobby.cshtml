@@ -11,10 +11,14 @@
           asp-append-version="true" />
 }
 
+<!-- Main Lobby Wrapper -->
 <div class="lobby-page"
      data-room-code="@Model.RoomCode"
-     data-player-id="@Model.PlayerId">    <!-- Navigation -->
-   
+     data-player-id="@Model.PlayerId"
+     data-is-host="@Model.IsHost.ToString().ToLowerInvariant()"
+     data-minimum-players="4">
+
+    <!-- Navigation -->
     <nav class="lobby-navbar">
         <a class="brand" href="/">
             <span class="brand-icon">♠</span>
@@ -26,10 +30,10 @@
         </span>
     </nav>
 
-
     <!-- Main Content -->
     <main class="lobby-container">
 
+        <!-- Heading -->
         <div class="lobby-heading">
             <p class="eyebrow">THE GAME IS ALMOST READY</p>
 
@@ -40,7 +44,6 @@
                 The night is about to begin.
             </p>
         </div>
-
 
         <!-- Room Information -->
         <section class="room-info-card">
@@ -54,8 +57,8 @@
             </div>
 
             <div class="room-player-count">
-               <span class="player-count-number" id="player-count">
-                 @Model.PlayerCount
+                <span class="player-count-number" id="player-count">
+                    @Model.PlayerCount
                 </span>
 
                 <span class="player-count-divider">/</span>
@@ -69,7 +72,6 @@
 
         </section>
 
-
         <!-- Players -->
         <section class="players-section">
 
@@ -79,20 +81,21 @@
                     <h2>Players in the Room</h2>
                 </div>
 
-               <span class="players-total" id="players-total">
-    @Model.PlayerCount JOINED
-</span>
+                <span class="players-total" id="players-total">
+                    @Model.PlayerCount JOINED
+                </span>
             </div>
 
-
-            <div class="players-list" id="players-list" >
+            <div class="players-list" id="players-list">
 
                 @foreach (var player in Model.Players)
                 {
                     <div class="player-card">
 
                         <div class="player-avatar">
-                            @player.Nickname.Substring(0, 1).ToUpper()
+                            @(string.IsNullOrEmpty(player.Nickname)
+                                ? "?"
+                                : player.Nickname.Substring(0, 1).ToUpper())
                         </div>
 
                         <div class="player-details">
@@ -106,9 +109,18 @@
                             }
                         </div>
 
-                        <span class="player-connected">
-                            CONNECTED
-                        </span>
+                        @if (player.IsConnected)
+                        {
+                            <span class="player-connected">
+                                CONNECTED
+                            </span>
+                        }
+                        else
+                        {
+                            <span class="player-disconnected">
+                                DISCONNECTED
+                            </span>
+                        }
 
                     </div>
                 }
@@ -117,14 +129,8 @@
 
         </section>
 
-
-        <!-- Waiting Message -->
-        <div class="waiting-message">
-
-            <span class="waiting-indicator"></span>
-
-            <p>Waiting for more players to join...</p>
-
+        <!-- Dynamic Lobby Action -->
+        <div class="waiting-message" id="lobby-action-area">
         </div>
 
     </main>
@@ -137,24 +143,280 @@
 
     <script>
 
-        // Get the lobby information from the HTML.
+        // =========================================
+        // 1. GET LOBBY INFORMATION
+        // =========================================
+
         const lobbyPage = document.querySelector(".lobby-page");
+
+        if (!lobbyPage) {
+            console.error("Lobby wrapper was not found.");
+            throw new Error("Lobby page initialization failed.");
+        }
 
         const roomCode = lobbyPage.dataset.roomCode;
         const playerId = lobbyPage.dataset.playerId;
+        const isHost = lobbyPage.dataset.isHost === "true";
+        const minimumPlayers = Number(lobbyPage.dataset.minimumPlayers);
+
+        const playersList = document.getElementById("players-list");
+        const playerCountElement = document.getElementById("player-count");
+        const playersTotalElement = document.getElementById("players-total");
+        const lobbyActionArea = document.getElementById("lobby-action-area");
+
+        let currentPlayerCount = Number(playerCountElement.textContent.trim());
+        let isJoinedToRoom = false;
+        let retryTimeout = null;
+
+        console.log("Lobby room code:", roomCode);
+        console.log("Lobby player ID:", playerId);
+        console.log("Is host:", isHost);
 
 
-        // Create our SignalR connection.
+        // =========================================
+        // 2. CREATE SIGNALR CONNECTION
+        // =========================================
+
         const connection = new signalR.HubConnectionBuilder()
             .withUrl("/gameHub")
             .withAutomaticReconnect()
             .build();
 
 
-        // Connect to the server and join the room group.
-        async function connectToRoom() {
+        // =========================================
+        // 3. LOBBY UI FUNCTIONS
+        // =========================================
+
+        function createWaitingIndicator() {
+
+            const indicator = document.createElement("span");
+
+            indicator.className = "waiting-indicator";
+
+            return indicator;
+        }
+
+
+        function renderLobbyAction() {
+
+            lobbyActionArea.replaceChildren();
+
+            // Not enough players.
+            if (currentPlayerCount < minimumPlayers) {
+
+                const message = document.createElement("p");
+
+                message.textContent =
+                    `Waiting for more players... (${currentPlayerCount}/${minimumPlayers})`;
+
+                lobbyActionArea.appendChild(createWaitingIndicator());
+                lobbyActionArea.appendChild(message);
+
+                return;
+            }
+
+            // Enough players: host can start.
+            if (isHost) {
+
+                const button = document.createElement("button");
+
+                button.type = "button";
+                button.id = "start-game-btn";
+                button.className = "start-game-btn";
+                button.textContent = "START GAME";
+                button.disabled = !isJoinedToRoom;
+
+                button.addEventListener("click", startGame);
+
+                lobbyActionArea.appendChild(button);
+
+                return;
+            }
+
+            // Enough players: other players wait for host.
+            const message = document.createElement("p");
+
+            message.textContent =
+                "Waiting for the host to start the game...";
+
+            lobbyActionArea.appendChild(createWaitingIndicator());
+            lobbyActionArea.appendChild(message);
+        }
+
+
+        // =========================================
+        // 4. UPDATE PLAYER LIST
+        // =========================================
+
+        function updatePlayers(players) {
+
+            console.log("Received updated players:", players);
+
+            currentPlayerCount = players.length;
+
+            playerCountElement.textContent = currentPlayerCount;
+
+            playersTotalElement.textContent =
+                `${currentPlayerCount} JOINED`;
+
+            playersList.replaceChildren();
+
+            players.forEach(function (player) {
+
+                const playerCard = document.createElement("div");
+                playerCard.className = "player-card";
+
+                // Avatar.
+                const avatar = document.createElement("div");
+                avatar.className = "player-avatar";
+
+                avatar.textContent =
+                    player.nickname?.charAt(0).toUpperCase() || "?";
+
+                // Player information.
+                const playerDetails = document.createElement("div");
+                playerDetails.className = "player-details";
+
+                const playerName = document.createElement("span");
+                playerName.className = "player-name";
+                playerName.textContent = player.nickname;
+
+                playerDetails.appendChild(playerName);
+
+                // Host label.
+                if (player.isHost) {
+
+                    const hostLabel = document.createElement("span");
+
+                    hostLabel.className = "host-label";
+                    hostLabel.textContent = "HOST";
+
+                    playerDetails.appendChild(hostLabel);
+                }
+
+                // Connection status.
+                const connectionStatus = document.createElement("span");
+
+                if (player.isConnected) {
+
+                    connectionStatus.className = "player-connected";
+                    connectionStatus.textContent = "CONNECTED";
+
+                } else {
+
+                    connectionStatus.className = "player-disconnected";
+                    connectionStatus.textContent = "DISCONNECTED";
+                }
+
+                // Assemble player card.
+                playerCard.appendChild(avatar);
+                playerCard.appendChild(playerDetails);
+                playerCard.appendChild(connectionStatus);
+
+                playersList.appendChild(playerCard);
+            });
+
+            // Update the waiting area after all players are rendered.
+            renderLobbyAction();
+        }
+
+
+        // =========================================
+        // 5. SIGNALR EVENTS
+        // =========================================
+
+        // Receive player updates from the server.
+        connection.on("PlayersUpdated", function (players) {
+
+            updatePlayers(players);
+
+        });
+
+
+        // All players receive this when the host starts the game.
+        connection.on("GameStarted", function () {
+
+            console.log("The game has started!");
+
+            window.location.href =
+                `/Game/Index?code=${encodeURIComponent(roomCode)}&playerId=${encodeURIComponent(playerId)}`;
+
+        });
+
+
+        // SignalR is attempting to reconnect.
+        connection.onreconnecting(function (error) {
+
+            console.warn("SignalR reconnecting...", error);
+
+            isJoinedToRoom = false;
+
+            renderLobbyAction();
+
+        });
+
+
+        // SignalR successfully reconnects.
+        connection.onreconnected(async function (connectionId) {
+
+            console.log("SignalR reconnected!", connectionId);
 
             try {
+
+                await connection.invoke("JoinRoom", roomCode, playerId);
+
+                isJoinedToRoom = true;
+
+                renderLobbyAction();
+
+                console.log("Successfully rejoined room!");
+
+            } catch (error) {
+
+                console.error("Failed to rejoin room:", error);
+
+            }
+
+        });
+
+
+        // SignalR completely closes.
+        connection.onclose(function (error) {
+
+            console.error("SignalR connection closed.", error);
+
+            isJoinedToRoom = false;
+
+            renderLobbyAction();
+
+            // Try starting a new connection.
+            if (!retryTimeout) {
+
+                retryTimeout = setTimeout(function () {
+
+                    retryTimeout = null;
+
+                    connectToRoom();
+
+                }, 5000);
+            }
+
+        });
+
+
+        // =========================================
+        // 6. CONNECT TO THE ROOM
+        // =========================================
+
+        async function connectToRoom() {
+
+            if (connection.state !== signalR.HubConnectionState.Disconnected) {
+                return;
+            }
+
+            try {
+
+                console.log("Connecting to SignalR...");
 
                 await connection.start();
 
@@ -166,87 +428,79 @@
                     playerId
                 );
 
+                isJoinedToRoom = true;
+
+                renderLobbyAction();
+
                 console.log("Successfully joined room:", roomCode);
 
-            }
-            catch (error) {
+            } catch (error) {
 
                 console.error("SignalR connection error:", error);
 
+                isJoinedToRoom = false;
+
+                renderLobbyAction();
+
+                if (!retryTimeout) {
+
+                    retryTimeout = setTimeout(function () {
+
+                        retryTimeout = null;
+
+                        connectToRoom();
+
+                    }, 5000);
+                }
+            }
+        }
+
+
+        // =========================================
+        // 7. START GAME
+        // =========================================
+
+        async function startGame() {
+
+            const button = document.getElementById("start-game-btn");
+
+            if (!button || !isJoinedToRoom) {
+                return;
             }
 
+            try {
+
+                button.disabled = true;
+                button.textContent = "STARTING...";
+
+                console.log("Sending StartGame request...");
+
+                await connection.invoke("StartGame");
+
+                console.log("StartGame request sent successfully!");
+
+            } catch (error) {
+
+                console.error("Failed to start game:", error);
+
+                alert(error.message || "Unable to start the game.");
+
+                button.disabled = false;
+                button.textContent = "START GAME";
+
+            }
         }
 
-// Listen for updated player lists from the server.
 
-connection.on("PlayersUpdated", function (players) {
+        // =========================================
+        // 8. INITIALIZE LOBBY
+        // =========================================
 
-    console.log("Received updated players:", players);
+        // Display the correct initial waiting state.
+        renderLobbyAction();
 
-    // Find the HTML elements we need to update.
-    const playersList = document.getElementById("players-list");
-    const playerCount = document.getElementById("player-count");
-    const playersTotal = document.getElementById("players-total");
-
-    // Update the player counts.
-    playerCount.textContent = players.length;
-    playersTotal.textContent = `${players.length} JOINED`;
-
-    // Remove the old player cards.
-    playersList.innerHTML = "";
-
-    // Generate a new card for every player.
-    players.forEach(function (player) {
-
-        const playerCard = document.createElement("div");
-        playerCard.className = "player-card";
-
-        // Player avatar.
-        const avatar = document.createElement("div");
-        avatar.className = "player-avatar";
-        avatar.textContent = player.nickname.charAt(0).toUpperCase();
-
-        // Player information.
-        const playerDetails = document.createElement("div");
-        playerDetails.className = "player-details";
-
-        const playerName = document.createElement("span");
-        playerName.className = "player-name";
-        playerName.textContent = player.nickname;
-
-        playerDetails.appendChild(playerName);
-
-        // Display HOST label when applicable.
-        if (player.isHost) {
-
-            const hostLabel = document.createElement("span");
-            hostLabel.className = "host-label";
-            hostLabel.textContent = "HOST";
-
-            playerDetails.appendChild(hostLabel);
-        }
-
-        // Connection status.
-        const connectionStatus = document.createElement("span");
-        connectionStatus.className = "player-connected";
-        connectionStatus.textContent = "CONNECTED";
-
-        // Assemble the player card.
-        playerCard.appendChild(avatar);
-        playerCard.appendChild(playerDetails);
-        playerCard.appendChild(connectionStatus);
-
-        // Add the card to the players list.
-        playersList.appendChild(playerCard);
-
-    });
-
-});
-
-
-        // Start everything.
+        // Start the SignalR connection.
         connectToRoom();
 
     </script>
-
 }

@@ -1,0 +1,24 @@
+
+@model Undercover.Web.ViewModels.GameViewModel
+
+@{
+    ViewData["Title"] = "Your Role";
+}
+
+<div class="game-page">
+
+    <p>EL MAFIOSO</p>
+
+    <h1>Welcome, @Model.Nickname</h1>
+
+    <p>ROOM: @Model.RoomCode</p>
+
+    <div class="role-card">
+
+        <p>YOUR SECRET ROLE</p>
+
+        <h2>@Model.Role.ToString().ToUpper()</h2>
+
+    </div>
+
+</div>

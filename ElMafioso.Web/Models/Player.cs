@@ -1,4 +1,3 @@
-
 namespace Undercover.Web.Models;
 
 public class Player
@@ -9,5 +8,15 @@ public class Player
 
     public bool IsAlive { get; set; } = true;
 
+    public bool isConnected { get; set; } = false;
+
     public bool IsHost { get; set; }
+
+    public HashSet<string> ConnectionIds { get; set; } = new();
+
+
+
+    // Assigned when the host starts the game.
+    public GameRole? Role { get; set; }
+        
 }

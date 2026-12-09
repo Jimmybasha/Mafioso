@@ -20,4 +20,6 @@ public class LobbyPlayerViewModel
     public string Nickname { get; set; } = string.Empty;
 
     public bool IsHost { get; set; }
+
+    public bool IsConnected { get; set; } 
 }
