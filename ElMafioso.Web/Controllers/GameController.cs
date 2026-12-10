@@ -51,7 +51,10 @@ public class GameController : Controller
         {
             RoomCode = room.RoomCode,
             Nickname = player.Nickname,
-            Role = player.Role.Value
+            Role = player.Role.Value,
+            PlayerId = player.Id,
+            IsHost = player.IsHost,
+            IsAlive = player.IsAlive
         };
 
         return View(viewModel);
