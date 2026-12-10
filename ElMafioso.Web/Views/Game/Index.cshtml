@@ -1,24 +1,1983 @@
-
 @model Undercover.Web.ViewModels.GameViewModel
 
 @{
     ViewData["Title"] = "Your Role";
 }
 
+@section Styles {
+    <link rel="stylesheet" href="~/css/pages/game.css" asp-append-version="true" />
+}
+
 <div class="game-page">
 
-    <p>EL MAFIOSO</p>
+    <div class="game-brand">
+        <span class="brand-icon">♠</span>
+        <span>EL<span class="brand-accent">MAFIOSO</span></span>
+        <span>@Model.Nickname</span>
+    </div>
 
-    <h1>Welcome, @Model.Nickname</h1>
+    <!-- ROLE REVEAL -->
+    <div id="roleRevealScreen" class="game-screen">
 
-    <p>ROOM: @Model.RoomCode</p>
+        <div class="role-card-wrapper" id="roleCard">
+            <div class="role-card-inner">
 
-    <div class="role-card">
+                <div class="role-card-front">
+                    <div class="card-symbol">♠</div>
+                    <p>EL MAFIOSO</p>
+                    <h2>YOUR DESTINY AWAITS</h2>
+                    <span>KEEP YOUR IDENTITY SECRET</span>
+                </div>
 
-        <p>YOUR SECRET ROLE</p>
+                <div class="role-card-back">
+                    <p>YOUR SECRET ROLE</p>
+                    <h2>@Model.Role.ToString().ToUpperInvariant()</h2>
 
-        <h2>@Model.Role.ToString().ToUpper()</h2>
+                    <div class="role-description">
+                        @switch (Model.Role)
+                        {
+                            case Undercover.Web.Models.GameRole.Mafia:
+                                <p>Eliminate the citizens without exposing your identity.</p>
+                                break;
+                            case Undercover.Web.Models.GameRole.Detective:
+                                <p>Investigate suspicious players and uncover the Mafia.</p>
+                                break;
+                            case Undercover.Web.Models.GameRole.Doctor:
+                                <p>Protect a player from the Mafia's attack.</p>
+                                break;
+                            case Undercover.Web.Models.GameRole.Lawyer:
+                                <p>Help the Mafia survive and secretly identify the Detective.</p>
+                                break;
+                            default:
+                                <p>Find the Mafia and protect the citizens.</p>
+                                break;
+                        }
+                    </div>
+                </div>
 
+            </div>
+        </div>
+
+        <button type="button" id="revealButton" class="reveal-button">
+            REVEAL MY ROLE
+        </button>
+
+        <button type="button" id="readyButton" class="ready-button" hidden>
+            I'M READY
+        </button>
+
+        <p id="gameStatus" class="game-status">
+            Make sure nobody is looking at your screen.
+        </p>
+
+        <p id="readyCount" class="ready-count"></p>
+    </div>
+
+
+    <!-- GAME PHASE -->
+    <div id="gamePhaseScreen" class="game-screen" hidden>
+
+        <!-- MAFIA -->
+        <section id="mafiaHeadquarters" class="mafia-headquarters" hidden>
+
+            <div class="mafia-heading">
+                <p class="mafia-eyebrow">PRIVATE • MAFIA ONLY</p>
+                <h2>☠ MAFIA HEADQUARTERS</h2>
+                <p id="mafiaNightLabel">NIGHT 1</p>
+            </div>
+
+            <div class="mafia-panel">
+                <h3>YOUR TEAM</h3>
+                <div id="mafiaTeamBoard">
+                    <p>Waiting for your teammates...</p>
+                </div>
+            </div>
+
+            <div class="mafia-panel">
+                <h3>CHOOSE YOUR TARGET</h3>
+                <p class="mafia-instruction">
+                    Select a living player. You can change your choice until you confirm.
+                </p>
+                <div id="mafiaTargets" class="mafia-targets">
+                    <p>Loading players...</p>
+                </div>
+            </div>
+
+            <button type="button" id="confirmMafiaVoteButton" class="confirm-mafia-button" disabled>
+                CONFIRM MY VOTE
+            </button>
+
+            <p id="mafiaStatus" class="mafia-status">
+                Choose your target to continue.
+            </p>
+        </section>
+
+
+        <!-- LAWYER -->
+        <section id="lawyerNight" class="lawyer-night" hidden>
+
+            <div class="lawyer-heading">
+                <p class="lawyer-eyebrow">PRIVATE • LAWYER ONLY</p>
+                <h2>⚖ THE DEFENSE CHAMBER</h2>
+                <p id="lawyerNightNumber">NIGHT 1</p>
+            </div>
+
+            <div class="lawyer-panel">
+                <h3>WHO DO YOU BELIEVE IS THE DETECTIVE?</h3>
+
+                <p class="lawyer-instruction">
+                    Secretly choose one living player. If your guess is correct,
+                    the Detective's investigation tonight will return INNOCENT.
+                </p>
+
+                <div id="lawyerTargets" class="target-list">
+                    Loading players...
+                </div>
+            </div>
+
+            <button type="button" id="confirmLawyerGuess" class="game-button" disabled>
+                CONFIRM MY GUESS
+            </button>
+
+            <p id="lawyerStatus" class="game-status"></p>
+        </section>
+
+
+        <!-- DOCTOR -->
+        <section id="doctorNight" class="doctor-night game-screen" hidden>
+
+            <div class="private-label">PRIVATE • DOCTOR ONLY</div>
+            <div class="night-role-icon">✚</div>
+
+            <h1>THE MEDICAL ROOM</h1>
+
+            <p class="night-description">
+                Someone's life is in your hands tonight.
+            </p>
+
+            <div class="night-round" id="doctorNightNumber">NIGHT 1</div>
+
+            <h2>WHO DO YOU WANT TO PROTECT?</h2>
+
+            <p class="night-instruction">
+                You may protect yourself, the Mafia, or anyone else alive.
+            </p>
+
+            <div id="doctorTargets" class="target-list">
+                Loading players...
+            </div>
+
+            <button type="button" id="confirmDoctorProtection" class="game-button" disabled>
+                CONFIRM PROTECTION
+            </button>
+
+            <p id="doctorStatus" class="game-status"></p>
+        </section>
+
+
+        <!-- DETECTIVE -->
+        <section id="detectiveHeadquarters" class="detective-headquarters" hidden>
+
+            <div class="detective-topbar">
+                <span class="detective-private-label">
+                    <span class="detective-live-dot"></span>
+                    CLASSIFIED • DETECTIVE ONLY
+                </span>
+
+                <span id="detectiveNightLabel" class="detective-night-badge">
+                    NIGHT 1
+                </span>
+            </div>
+
+            <header class="detective-hero">
+                <div class="detective-emblem">
+                    <span>⌕</span>
+                </div>
+
+                <p class="detective-eyebrow">THE CITY IS FULL OF SECRETS</p>
+
+                <h1>THE<br /><span>INVESTIGATION</span></h1>
+
+                <p class="detective-intro">
+                    Every suspect has a story. One of them is hiding the truth.
+                    Find the Mafia before the city falls.
+                </p>
+            </header>
+
+            <div class="detective-case-file">
+
+                <div class="case-file-heading">
+                    <div>
+                        <span class="case-file-label">ACTIVE CASE</span>
+                        <h2>IDENTIFY THE ENEMY</h2>
+                    </div>
+
+                    <span class="case-file-stamp">CONFIDENTIAL</span>
+                </div>
+
+                <p class="detective-instruction">
+                    Select one living player to investigate.
+                    Their identity will remain secret until your result arrives.
+                </p>
+
+                <div class="detective-target-heading">
+                    <span>AVAILABLE SUSPECTS</span>
+                    <span>SELECT ONE</span>
+                </div>
+
+                <div id="detectiveTargets" class="detective-targets">
+                    <p class="detective-loading">Gathering suspect information...</p>
+                </div>
+
+                <div class="detective-selection">
+                    <span class="selection-indicator"></span>
+
+                    <div>
+                        <span class="selection-label">CURRENT SUSPECT</span>
+                        <strong id="detectiveSelectedName">NO SUSPECT SELECTED</strong>
+                    </div>
+                </div>
+            </div>
+
+            <button type="button" id="confirmDetectiveButton" class="confirm-detective-button" disabled>
+                <span>⌕</span>
+                BEGIN INVESTIGATION
+            </button>
+
+            <p id="detectiveStatus" class="detective-status">
+                Select a suspect to begin your investigation.
+            </p>
+
+            <div id="detectiveResult" class="detective-result" hidden>
+
+                <div class="result-topline">
+                    <span>CASE REPORT</span>
+                    <span>INVESTIGATION COMPLETE</span>
+                </div>
+
+                <div class="result-icon" id="detectiveResultIcon">⌕</div>
+
+                <p class="result-eyebrow">YOUR FINDINGS</p>
+
+                <h2 id="detectiveResultText"></h2>
+
+                <p id="detectiveResultDescription"></p>
+
+                <div class="result-classification">
+                    PRIVATE INFORMATION • DO NOT REVEAL
+                </div>
+            </div>
+        </section>
+
+
+        <!-- CITIZEN / WAITING SCREEN -->
+        <section id="citizenNight" class="citizen-night" hidden>
+
+            <div class="citizen-night-content">
+                <div class="night-icon">☠</div>
+
+                <p class="citizen-eyebrow">
+                    EL MAFIOSO • NIGHT PHASE
+                </p>
+
+                <h2>THE CITY HAS<br />FALLEN SILENT</h2>
+
+                <div class="night-divider"></div>
+
+                <p class="citizen-message">
+                    Someone is being hunted tonight...
+                </p>
+
+                <div class="night-warning">
+                    <span class="night-pulse"></span>
+                    THE NIGHT IS NOT OVER
+                </div>
+
+                <p class="citizen-subtext">
+                    Stay quiet. Stay alert. Dawn will reveal everything.
+                </p>
+            </div>
+        </section>
+
+
+        <!-- DAWN ANNOUNCEMENT -->
+        <section id="dawnScreen" class="dawn-screen" hidden>
+
+            <div class="dawn-icon">☀</div>
+
+            <p class="dawn-eyebrow">
+                EL MAFIOSO • A NEW DAY
+            </p>
+
+            <h2>DAWN HAS ARRIVED</h2>
+
+            <p id="dawnMessage" class="dawn-message">
+                The city is waking up...
+            </p>
+
+            <div class="dawn-divider"></div>
+
+            <p class="dawn-subtext">
+                The city must decide who to trust.
+            </p>
+        </section>
+
+
+        <!-- DAYTIME VOTING -->
+        <section id="dayVotingScreen" class="day-voting-screen" hidden>
+
+            <div class="day-heading">
+                <p class="day-eyebrow">EL MAFIOSO • DAY PHASE</p>
+                <h2>THE CITY MUST DECIDE</h2>
+                <p id="dayRoundLabel">DAY 1</p>
+            </div>
+
+            <div class="day-panel">
+                <h3>WHO DO YOU SUSPECT?</h3>
+
+                <p class="day-instruction">
+                    Select one living player to eliminate, or choose SKIP.
+                    Once confirmed, your vote and your identity will be visible to everyone.
+                </p>
+
+                <div id="dayVoteTargets" class="day-vote-targets">
+                    Loading players...
+                </div>
+
+                <button type="button" id="skipDayVoteButton" class="day-vote-skip" aria-pressed="false">
+                    SKIP VOTE — NO ELIMINATION
+                </button>
+            </div>
+
+            <button type="button" id="confirmDayVoteButton" class="game-button" disabled>
+                CONFIRM MY VOTE
+            </button>
+
+            <p id="dayVoteStatus" class="game-status">
+                Choose someone or select Skip.
+            </p>
+
+            <div class="day-progress-panel">
+                <h3>VOTING PROGRESS</h3>
+
+                <p id="dayVoteProgress">0 / 0 PLAYERS CONFIRMED</p>
+
+                <div class="vote-progress-track">
+                    <div id="dayVoteProgressBar" class="vote-progress-fill"></div>
+                </div>
+
+                <div id="dayVotePlayers" class="day-vote-players"></div>
+            </div>
+
+            <div class="day-progress-panel">
+                <h3>PUBLIC VOTE RESULTS</h3>
+
+                <p class="day-instruction">
+                    Confirmed votes are displayed here, including who cast them.
+                </p>
+
+                <div id="publicVoteResults" class="public-vote-results">
+                    <p class="empty-votes">No confirmed votes yet.</p>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- DAY VOTE RESULT -->
+        <section id="dayResultScreen" class="day-result-screen" hidden>
+
+            <div class="day-result-icon">⚖</div>
+
+            <p class="day-eyebrow">THE CITY HAS SPOKEN</p>
+
+            <h2>VOTE RESULT</h2>
+
+            <p id="dayResultMessage" class="day-result-message"></p>
+        </section>
+
+
+        <!-- GAME FINISHED -->
+        <section id="gameFinishedScreen" class="game-finished-screen" hidden>
+
+            <div class="finished-icon">♛</div>
+
+            <p class="finished-eyebrow">
+                EL MAFIOSO • FINAL RESULT
+            </p>
+
+            <h1 id="winnerTitle">GAME OVER</h1>
+
+            <p id="winnerMessage" class="winner-message"></p>
+
+            <div class="finished-divider"></div>
+
+            <p class="finished-subtext">
+                The game has come to an end.
+            </p>
+
+            @if (Model.IsHost)
+            {
+                <button type="button" id="rematchButton" class="rematch-button">
+                    <span>↻</span> PLAY AGAIN
+                </button>
+            }
+            else
+            {
+                <p class="rematch-waiting">
+                    Waiting for the host to start another game...
+                </p>
+            }
+        </section>
+    </div>
+
+
+    <!-- DETECTIVE RESULT POPUP -->
+    <div id="investigationResultPopup" class="investigation-popup" hidden>
+        <div class="investigation-popup-card">
+
+            <span class="investigation-popup-icon">♠</span>
+
+            <h2 id="investigationResultTitle">INVESTIGATION RESULT</h2>
+
+            <p id="investigationResultMessage"></p>
+
+            <button type="button" id="closeInvestigationPopup">
+                CONTINUE
+            </button>
+        </div>
+    </div>
+
+    <!-- PUBLIC NIGHT RESULT POPUP -->
+    <div id="nightResultPopup" class="investigation-popup" hidden>
+        <div class="investigation-popup-card">
+
+            <span class="investigation-popup-icon">☠</span>
+
+            <h2 id="nightResultTitle">NIGHT RESULT</h2>
+
+            <p id="nightResultMessage"></p>
+
+            <button type="button" id="acknowledgeNightResult">
+                CONTINUE
+            </button>
+
+            <p id="nightResultAcknowledgementStatus" class="game-status"></p>
+
+        </div>
+    </div>
+
+    <!-- PUBLIC DAY VOTE RESULT POPUP -->
+    <div id="dayVoteResultPopup" class="investigation-popup" hidden>
+        <div class="investigation-popup-card">
+
+            <span class="investigation-popup-icon">⚖</span>
+
+            <h2 id="dayVoteResultTitle">VOTE RESULT</h2>
+
+            <p id="dayVoteResultMessage"></p>
+
+            <p id="dayVoteEliminatedRole" class="day-vote-result-role" hidden></p>
+
+            <p id="dayVoteRemainingMafia" class="day-vote-remaining-mafia"></p>
+
+            <button type="button" id="acknowledgeDayVoteResult">
+                CONTINUE
+            </button>
+
+            <p id="dayVoteAcknowledgementStatus" class="game-status"></p>
+        </div>
     </div>
 
 </div>
+
+
+@section Scripts {
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.7/signalr.min.js"></script>
+
+    <script>
+
+        // =========================================
+        // PAGE ELEMENTS AND PLAYER STATE
+        // =========================================
+
+        const roomCode = "@Model.RoomCode";
+        const playerId = "@Model.PlayerId";
+
+        const roleRevealScreen = document.getElementById("roleRevealScreen");
+        const gamePhaseScreen = document.getElementById("gamePhaseScreen");
+
+        const roleCard = document.getElementById("roleCard");
+        const revealButton = document.getElementById("revealButton");
+        const readyButton = document.getElementById("readyButton");
+
+        const gameStatus = document.getElementById("gameStatus");
+        const readyCount = document.getElementById("readyCount");
+        let isAlive = @Model.IsAlive.ToString().ToLowerInvariant();
+        const isMafia = @((Model.Role == Undercover.Web.Models.GameRole.Mafia).ToString().ToLowerInvariant());
+        const isDetective = @((Model.Role == Undercover.Web.Models.GameRole.Detective).ToString().ToLowerInvariant());
+        const isLawyer = @((Model.Role == Undercover.Web.Models.GameRole.Lawyer).ToString().ToLowerInvariant());
+        const isDoctor = @((Model.Role == Undercover.Web.Models.GameRole.Doctor).ToString().ToLowerInvariant());
+        let currentNightNumber = 1;
+
+        let hasRevealedRole = false;
+        let hasConfirmedRole = false;
+
+        let selectedMafiaTargetId = null;
+        let hasConfirmedMafiaVote = false;
+
+        let selectedLawyerTargetId = null;
+        let hasConfirmedLawyerGuess = false;
+
+        let selectedDoctorTargetId = null;
+        let hasConfirmedDoctorProtection = false;
+
+        let selectedDetectiveTargetId = null;
+        let hasConfirmedDetectiveInvestigation = false;
+
+        let selectedDayVoteTargetId = null;
+        let selectedDayVoteIsSkip = false;
+        let hasConfirmedDayVote = false;
+
+
+        // =========================================
+        // MAFIA ELEMENTS
+        // =========================================
+
+        const mafiaHeadquarters = document.getElementById("mafiaHeadquarters");
+        const mafiaNightLabel = document.getElementById("mafiaNightLabel");
+        const mafiaTeamBoard = document.getElementById("mafiaTeamBoard");
+        const mafiaTargets = document.getElementById("mafiaTargets");
+        const confirmMafiaVoteButton = document.getElementById("confirmMafiaVoteButton");
+        const mafiaStatus = document.getElementById("mafiaStatus");
+
+
+        // =========================================
+        // LAWYER ELEMENTS
+        // =========================================
+
+        const lawyerNight = document.getElementById("lawyerNight");
+        const lawyerTargets = document.getElementById("lawyerTargets");
+        const lawyerNightNumber = document.getElementById("lawyerNightNumber");
+        const confirmLawyerGuessButton = document.getElementById("confirmLawyerGuess");
+        const lawyerStatus = document.getElementById("lawyerStatus");
+
+
+        // =========================================
+        // DOCTOR ELEMENTS
+        // =========================================
+
+        const doctorNight = document.getElementById("doctorNight");
+        const doctorTargets = document.getElementById("doctorTargets");
+        const doctorNightNumber = document.getElementById("doctorNightNumber");
+        const confirmDoctorProtectionButton = document.getElementById("confirmDoctorProtection");
+        const doctorStatus = document.getElementById("doctorStatus");
+
+
+        // =========================================
+        // DETECTIVE ELEMENTS
+        // =========================================
+
+        const detectiveHeadquarters = document.getElementById("detectiveHeadquarters");
+        const detectiveNightLabel = document.getElementById("detectiveNightLabel");
+        const detectiveTargets = document.getElementById("detectiveTargets");
+        const confirmDetectiveButton = document.getElementById("confirmDetectiveButton");
+        const detectiveStatus = document.getElementById("detectiveStatus");
+        const detectiveResult = document.getElementById("detectiveResult");
+        const detectiveResultText = document.getElementById("detectiveResultText");
+        const detectiveResultDescription = document.getElementById("detectiveResultDescription");
+        const detectiveSelectedName = document.getElementById("detectiveSelectedName");
+        const detectiveResultIcon = document.getElementById("detectiveResultIcon");
+
+        const investigationResultPopup = document.getElementById("investigationResultPopup");
+        const investigationResultTitle = document.getElementById("investigationResultTitle");
+        const investigationResultMessage = document.getElementById("investigationResultMessage");
+        const closeInvestigationPopup = document.getElementById("closeInvestigationPopup");
+
+
+        // =========================================
+        // CITIZEN / DAWN ELEMENTS
+        // =========================================
+
+        const citizenNight = document.getElementById("citizenNight");
+        const dawnScreen = document.getElementById("dawnScreen");
+        const dawnMessage = document.getElementById("dawnMessage");
+
+
+        // =========================================
+        // DAYTIME VOTING ELEMENTS
+        // =========================================
+
+        const dayVotingScreen = document.getElementById("dayVotingScreen");
+        const dayRoundLabel = document.getElementById("dayRoundLabel");
+        const dayVoteTargets = document.getElementById("dayVoteTargets");
+        const skipDayVoteButton = document.getElementById("skipDayVoteButton");
+        const confirmDayVoteButton = document.getElementById("confirmDayVoteButton");
+        const dayVoteStatus = document.getElementById("dayVoteStatus");
+        const dayVoteProgress = document.getElementById("dayVoteProgress");
+        const dayVoteProgressBar = document.getElementById("dayVoteProgressBar");
+        const dayVotePlayers = document.getElementById("dayVotePlayers");
+        const publicVoteResults = document.getElementById("publicVoteResults");
+        // =========================================
+        // NIGHT RESULT POPUP ELEMENTS
+        // =========================================
+
+        const nightResultPopup = document.getElementById("nightResultPopup");
+        const nightResultTitle = document.getElementById("nightResultTitle");
+        const nightResultMessage = document.getElementById("nightResultMessage");
+        const acknowledgeNightResultButton = document.getElementById("acknowledgeNightResult");
+        const nightResultAcknowledgementStatus =
+            document.getElementById("nightResultAcknowledgementStatus");
+
+        // =========================================
+        // DAY VOTE RESULT POPUP ELEMENTS
+        // =========================================
+
+        const dayVoteResultPopup = document.getElementById("dayVoteResultPopup");
+        const dayVoteResultTitle = document.getElementById("dayVoteResultTitle");
+        const dayVoteResultMessage = document.getElementById("dayVoteResultMessage");
+        const dayVoteEliminatedRole = document.getElementById("dayVoteEliminatedRole");
+        const dayVoteRemainingMafia = document.getElementById("dayVoteRemainingMafia");
+        const acknowledgeDayVoteResultButton = document.getElementById("acknowledgeDayVoteResult");
+        const dayVoteAcknowledgementStatus = document.getElementById("dayVoteAcknowledgementStatus");
+
+
+        // =========================================
+        // RESULT ELEMENTS
+        // =========================================
+
+        const dayResultScreen = document.getElementById("dayResultScreen");
+        const dayResultMessage = document.getElementById("dayResultMessage");
+        const gameFinishedScreen = document.getElementById("gameFinishedScreen");
+        const winnerTitle = document.getElementById("winnerTitle");
+        const winnerMessage = document.getElementById("winnerMessage");
+
+
+        // =========================================
+        // SIGNALR CONNECTION
+        // =========================================
+
+        const connection = new signalR.HubConnectionBuilder()
+            .withUrl("/gameHub")
+            .withAutomaticReconnect()
+            .build();
+
+
+        // =========================================
+        // COMMON SCREEN HELPERS
+        // =========================================
+
+        function hideAllGameScreens() {
+            mafiaHeadquarters.hidden = true;
+            lawyerNight.hidden = true;
+            doctorNight.hidden = true;
+            detectiveHeadquarters.hidden = true;
+            citizenNight.hidden = true;
+            dawnScreen.hidden = true;
+            dayVotingScreen.hidden = true;
+            dayResultScreen.hidden = true;
+            gameFinishedScreen.hidden = true;
+        }
+
+
+        function showGameFinished(winner) {
+
+            roleRevealScreen.hidden = true;
+            hideAllGameScreens();
+
+            gamePhaseScreen.hidden = false;
+            gameFinishedScreen.hidden = false;
+
+            dayVoteResultPopup.hidden = true;
+            nightResultPopup.hidden = true;
+            if (winner === "Mafia") {
+                winnerTitle.textContent = "MAFIA WINS";
+                winnerMessage.textContent = "The Mafia has taken control of the city.";
+            }
+            else if (winner === "Citizens") {
+                winnerTitle.textContent = "CITIZENS WIN";
+                winnerMessage.textContent = "The city has uncovered and defeated the Mafia.";
+            }
+            else {
+                winnerTitle.textContent = "GAME OVER";
+                winnerMessage.textContent = "The game has finished.";
+            }
+        }
+
+
+        // =========================================
+        // ROLE REVEAL EVENTS
+        // =========================================
+
+        connection.on("RoleRevealStatusUpdated", (ready, total) => {
+            readyCount.textContent = `${ready} / ${total} PLAYERS READY`;
+        });
+
+
+        revealButton.addEventListener("click", () => {
+
+            if (hasRevealedRole) return;
+
+            hasRevealedRole = true;
+            roleCard.classList.add("revealed");
+
+            revealButton.hidden = true;
+            readyButton.hidden = false;
+
+            gameStatus.textContent = "Your identity has been revealed. Keep it secret.";
+        });
+        acknowledgeNightResultButton.addEventListener("click", async () => {
+            try {
+                acknowledgeNightResultButton.disabled = true;
+                acknowledgeNightResultButton.textContent = "WAITING...";
+
+                await connection.invoke("AcknowledgeNightResult");
+            } catch (error) {
+                acknowledgeNightResultButton.disabled = false;
+                acknowledgeNightResultButton.textContent = "CONTINUE";
+
+                console.error("Night result acknowledgement failed:", error);
+            }
+        });
+
+        readyButton.addEventListener("click", async () => {
+
+            if (hasConfirmedRole) return;
+
+            readyButton.disabled = true;
+            readyButton.textContent = "SENDING...";
+
+            try {
+                await connection.invoke("ConfirmRoleReady");
+
+                hasConfirmedRole = true;
+                readyButton.textContent = "WAITING FOR OTHERS";
+                gameStatus.textContent = "You're ready. Waiting for the other players...";
+            }
+            catch (error) {
+                console.error("Readiness confirmation failed:", error);
+
+                readyButton.disabled = false;
+                readyButton.textContent = "I'M READY";
+                gameStatus.textContent = error.message || "Could not confirm readiness. Try again.";
+            }
+        });
+
+
+        // =========================================
+        // GAME PHASE CHANGES
+        // =========================================
+
+        connection.on("GamePhaseChanged", async (phase, dayNumber) => {
+            // Close the night result popup.
+            document.getElementById("nightResultPopup").hidden = true;
+
+            // Reset the Continue button.
+            const nightContinueButton =
+                document.getElementById("acknowledgeNightResult");
+
+            if (nightContinueButton) {
+                nightContinueButton.disabled = false;
+                nightContinueButton.textContent = "CONTINUE";
+            }
+
+            // Clear acknowledgement status.
+            const nightAcknowledgementStatus =
+                document.getElementById("nightResultAcknowledgementStatus");
+
+            if (nightAcknowledgementStatus) {
+                nightAcknowledgementStatus.textContent = "";
+            }
+            currentNightNumber = dayNumber;
+
+            roleRevealScreen.hidden = true;
+            gamePhaseScreen.hidden = false;
+
+            hideAllGameScreens();
+
+            if (phase === "Night") {
+
+                selectedMafiaTargetId = null;
+                hasConfirmedMafiaVote = false;
+                confirmMafiaVoteButton.disabled = true;
+                confirmMafiaVoteButton.textContent = "CONFIRM MY VOTE";
+
+                selectedLawyerTargetId = null;
+                hasConfirmedLawyerGuess = false;
+                confirmLawyerGuessButton.disabled = true;
+                confirmLawyerGuessButton.textContent = "CONFIRM MY GUESS";
+                lawyerNightNumber.textContent = `NIGHT ${dayNumber}`;
+                lawyerStatus.textContent = "";
+
+                selectedDoctorTargetId = null;
+                hasConfirmedDoctorProtection = false;
+                confirmDoctorProtectionButton.disabled = true;
+                confirmDoctorProtectionButton.textContent = "CONFIRM PROTECTION";
+                doctorNightNumber.textContent = `NIGHT ${dayNumber}`;
+                doctorStatus.textContent = "";
+
+                selectedDetectiveTargetId = null;
+                hasConfirmedDetectiveInvestigation = false;
+                confirmDetectiveButton.disabled = true;
+                confirmDetectiveButton.textContent = "BEGIN INVESTIGATION";
+                detectiveNightLabel.textContent = `NIGHT ${dayNumber}`;
+                detectiveStatus.textContent = "";
+                detectiveSelectedName.textContent = "NO SUSPECT SELECTED";
+                detectiveResult.hidden = true;
+                investigationResultPopup.hidden = true;
+
+                mafiaNightLabel.textContent = `NIGHT ${dayNumber}`;
+                citizenNight.hidden = false;
+            }
+            else if (phase === "Day") {
+
+                selectedDayVoteTargetId = null;
+                selectedDayVoteIsSkip = false;
+                hasConfirmedDayVote = false;
+
+                dayRoundLabel.textContent = `DAY ${dayNumber}`;
+                confirmDayVoteButton.disabled = true;
+                confirmDayVoteButton.textContent = "CONFIRM MY VOTE";
+                dayVoteStatus.textContent = "Choose someone or select Skip.";
+
+                skipDayVoteButton.classList.remove("selected");
+                skipDayVoteButton.setAttribute("aria-pressed", "false");
+                skipDayVoteButton.disabled = false;
+
+                dayVoteProgress.textContent = "0 / 0 PLAYERS CONFIRMED";
+                dayVoteProgressBar.style.width = "0%";
+                publicVoteResults.replaceChildren();
+
+                const emptyVotes = document.createElement("p");
+                emptyVotes.className = "empty-votes";
+                emptyVotes.textContent = "No confirmed votes yet.";
+                publicVoteResults.appendChild(emptyVotes);
+
+                dayVoteResultPopup.hidden = true;
+
+                citizenNight.hidden = true;
+                dayVotingScreen.hidden = false;
+
+                await loadDayVoteTargets();
+            }
+            else if (phase === "Finished") {
+                showGameFinished(null);
+            }
+        });
+
+
+        // =========================================
+        // NIGHT TURN CHANGED
+        // =========================================
+
+        connection.on("NightTurnChanged", (turn) => {
+
+            mafiaHeadquarters.hidden = true;
+            lawyerNight.hidden = true;
+            doctorNight.hidden = true;
+            detectiveHeadquarters.hidden = true;
+
+            dawnScreen.hidden = true;
+            dayVotingScreen.hidden = true;
+            dayResultScreen.hidden = true;
+
+            citizenNight.hidden = false;
+        });
+
+
+        // =========================================
+        // NIGHT TURN STARTED
+        // =========================================
+
+        connection.on("NightTurnStarted", async (turn) => {
+
+            hideAllGameScreens();
+
+            switch (turn) {
+                case "Mafia":
+                    await showMafiaHeadquarters(currentNightNumber);
+                    break;
+                case "Lawyer":
+                    await showLawyerHeadquarters(currentNightNumber);
+                    break;
+                case "Doctor":
+                    await showDoctorHeadquarters(currentNightNumber);
+                    break;
+                case "Detective":
+                    await showDetectiveHeadquarters(currentNightNumber);
+                    break;
+                case "Dawn":
+                    dawnScreen.hidden = false;
+                    break;
+                default:
+                    console.warn("Unknown night turn:", turn);
+                    citizenNight.hidden = false;
+                    break;
+            }
+        });
+
+        // =========================================
+        // LIVE PLAYER STATUS
+        // =========================================
+
+        connection.on("PlayersUpdated", (players) => {
+
+            const currentPlayer = players.find(
+                player => player.id === playerId
+            );
+
+            if (!currentPlayer) return;
+
+            // Detect when this browser's player gets eliminated.
+            if (!currentPlayer.isAlive && isAlive) {
+
+                isAlive = false;
+
+                console.log("This player has been eliminated.");
+
+                // Hide all private role headquarters.
+                mafiaHeadquarters.hidden = true;
+                lawyerNight.hidden = true;
+                doctorNight.hidden = true;
+                detectiveHeadquarters.hidden = true;
+
+                // Hide any private investigation result.
+                investigationResultPopup.hidden = true;
+
+                // Hide any other active game screens.
+                citizenNight.hidden = true;
+                dawnScreen.hidden = true;
+
+                // Prevent any pending night selections.
+                confirmMafiaVoteButton.disabled = true;
+                confirmLawyerGuessButton.disabled = true;
+                confirmDoctorProtectionButton.disabled = true;
+                confirmDetectiveButton.disabled = true;
+            }
+        });
+        // =========================================
+        // MAFIA TEAM BOARD
+        // =========================================
+
+        connection.on("MafiaBoardUpdated", (players) => {
+
+            if (!isMafia) return;
+
+            mafiaTeamBoard.replaceChildren();
+
+            players.forEach(player => {
+
+                const teammate = document.createElement("div");
+                teammate.className = "mafia-teammate";
+
+                const details = document.createElement("div");
+                details.className = "mafia-teammate-details";
+
+                const name = document.createElement("strong");
+                name.textContent = player.nickname;
+
+                const target = document.createElement("span");
+                target.textContent = player.hasSelected
+                    ? `Target: ${player.targetNickname}`
+                    : "Hasn't selected a target";
+
+                details.append(name, target);
+
+                const status = document.createElement("span");
+                status.className = player.isConfirmed ? "mafia-locked" : "mafia-pending";
+                status.textContent = player.isConfirmed ? "🔒 LOCKED" : "👀 THINKING";
+
+                teammate.append(details, status);
+                mafiaTeamBoard.appendChild(teammate);
+            });
+        });
+
+
+        // =========================================
+        // DETECTIVE INVESTIGATION RESULT
+        // =========================================
+
+        connection.on("DetectiveInvestigationResult", (result) => {
+
+            investigationResultTitle.textContent =
+                result === "MAFIA" ? "MAFIA DETECTED" : "INNOCENT";
+
+            investigationResultMessage.textContent =
+                result === "MAFIA"
+                    ? "Your investigation confirms that this player belongs to the Mafia."
+                    : "Your investigation confirms that this player is innocent.";
+
+            detectiveStatus.textContent =
+                "Investigation complete. Review your private result.";
+
+            closeInvestigationPopup.disabled = false;
+            closeInvestigationPopup.textContent = "CONTINUE";
+
+            investigationResultPopup.hidden = false;
+        });
+
+
+        closeInvestigationPopup.addEventListener("click", async () => {
+
+            closeInvestigationPopup.disabled = true;
+            closeInvestigationPopup.textContent = "WAITING...";
+
+            try {
+
+                await connection.invoke("AcknowledgeDetectiveInvestigation");
+
+                investigationResultPopup.hidden = true;
+
+                detectiveStatus.textContent =
+                    "Investigation reviewed. Waiting for the night to continue...";
+
+            }
+            catch (error) {
+
+                console.error("Detective acknowledgement failed:", error);
+
+                closeInvestigationPopup.disabled = false;
+                closeInvestigationPopup.textContent = "CONTINUE";
+
+                detectiveStatus.textContent =
+                    error.message || "Could not acknowledge the investigation.";
+            }
+        });
+
+
+        // =========================================
+        // DAWN RESULT
+        // =========================================
+
+        connection.on("DawnResolved", (result) => {
+
+            if (!result) return;
+
+            hideAllGameScreens();
+
+            nightResultTitle.textContent =
+                result.eliminatedNickname
+                    ? "A PLAYER HAS BEEN KILLED"
+                    : "NOBODY WAS KILLED";
+
+            nightResultMessage.textContent = result.message;
+
+            acknowledgeNightResultButton.disabled = false;
+            acknowledgeNightResultButton.textContent = "CONTINUE";
+
+            nightResultAcknowledgementStatus.textContent =
+                "The night has ended. Waiting for the players...";
+
+            nightResultPopup.hidden = false;
+
+            if (result.winner) {
+                // We'll handle the winner after the night-result acknowledgement.
+            }
+        });
+
+       
+
+
+        connection.on(
+            "NightResultAcknowledgementStatusUpdated",
+            (acknowledged, total) => {
+                nightResultAcknowledgementStatus.textContent =
+                    `${acknowledged} / ${total} players have acknowledged.`;
+            }
+        );
+
+        // =========================================
+        // DAYTIME VOTING PROGRESS + PUBLIC RESULTS
+        // =========================================
+
+        connection.on("DayVoteStatusUpdated", (status) => {
+
+            if (!status) return;
+
+            const confirmed = status.confirmed ?? 0;
+            const total = status.total ?? 0;
+
+            dayVoteProgress.textContent = `${confirmed} / ${total} PLAYERS CONFIRMED`;
+
+            const percentage = total > 0 ? (confirmed / total) * 100 : 0;
+            dayVoteProgressBar.style.width = `${percentage}%`;
+
+            dayVotePlayers.replaceChildren();
+
+            (status.votes ?? []).forEach(player => {
+
+                const item = document.createElement("div");
+                item.className = "day-vote-player";
+
+                const name = document.createElement("span");
+                name.textContent = player.nickname;
+
+                const state = document.createElement("span");
+
+                if (player.isConfirmed) {
+                    state.textContent = "✓ CONFIRMED";
+                    state.className = "vote-confirmed";
+                }
+                else if (player.hasVoted) {
+                    state.textContent = "READY TO CONFIRM";
+                    state.className = "vote-pending";
+                }
+                else {
+                    state.textContent = "THINKING";
+                    state.className = "vote-pending";
+                }
+
+                item.append(name, state);
+                dayVotePlayers.appendChild(item);
+            });
+
+            publicVoteResults.replaceChildren();
+
+            const publicVotes = status.publicVotes ?? [];
+
+            if (publicVotes.length === 0) {
+                const empty = document.createElement("p");
+                empty.className = "empty-votes";
+                empty.textContent = "No confirmed votes yet.";
+                publicVoteResults.appendChild(empty);
+                return;
+            }
+
+            publicVotes.forEach(vote => {
+
+                const card = document.createElement("div");
+                card.className = vote.isSkip
+                    ? "public-vote-card public-vote-skip-card"
+                    : "public-vote-card";
+
+                const heading = document.createElement("div");
+                heading.className = "public-vote-heading";
+
+                const target = document.createElement("strong");
+                target.className = "public-vote-target-name";
+                target.textContent = vote.isSkip ? "SKIP — NO ELIMINATION" : vote.targetNickname;
+
+                const count = document.createElement("span");
+                count.className = "public-vote-count";
+                count.textContent = `${vote.count} ${vote.count === 1 ? "VOTE" : "VOTES"}`;
+
+                heading.append(target, count);
+
+                const voters = document.createElement("div");
+                voters.className = "public-vote-voters";
+
+                (vote.voters ?? []).forEach(nickname => {
+                    const chip = document.createElement("span");
+                    chip.className = "voter-chip";
+                    chip.textContent = nickname;
+                    voters.appendChild(chip);
+                });
+
+                card.append(heading, voters);
+                publicVoteResults.appendChild(card);
+            });
+        });
+
+
+        // =========================================
+        // DAY VOTE RESULT — PUBLIC POPUP
+        // =========================================
+
+        connection.on("DayVoteResolved", (result) => {
+
+            if (!result) return;
+
+            // Keep the game paused behind this popup.
+            hideAllGameScreens();
+            dayResultScreen.hidden = false;
+
+            dayResultMessage.textContent = result.message ?? "The vote has been resolved.";
+
+            if (result.isSkipWinner) {
+                dayVoteResultTitle.textContent = "THE CITY CHOSE TO SKIP";
+            }
+            else if (result.isTie) {
+                dayVoteResultTitle.textContent = "THE VOTE IS TIED";
+            }
+            else {
+                dayVoteResultTitle.textContent = "VOTE RESULT";
+            }
+
+            if (
+                result.eliminatedNickname &&
+                String(result.eliminatedRole).toUpperCase() === "MAFIA"
+            ) {
+                dayVoteEliminatedRole.hidden = false;
+
+                dayVoteEliminatedRole.textContent =
+                    `${result.eliminatedNickname} was a MAFIA member!`;
+            }
+            else {
+                dayVoteEliminatedRole.hidden = true;
+                dayVoteEliminatedRole.textContent = "`${result.eliminatedNickname} was not a MAFIA member!`";
+            }
+
+            const mafiaCount = result.remainingMafia ?? 0;
+
+            dayVoteRemainingMafia.textContent =
+                `REMAINING LIVING MAFIA: ${mafiaCount}`;
+
+            acknowledgeDayVoteResultButton.disabled = false;
+            acknowledgeDayVoteResultButton.textContent = "CONTINUE";
+            dayVoteAcknowledgementStatus.textContent =
+                "Acknowledge this result to continue. The next phase begins when everyone has continued.";
+
+            dayVoteResultPopup.hidden = false;
+        });
+
+
+        // =========================================
+        // ACKNOWLEDGE DAY VOTE RESULT
+        // =========================================
+
+        acknowledgeDayVoteResultButton.addEventListener("click", async () => {
+
+            acknowledgeDayVoteResultButton.disabled = true;
+            acknowledgeDayVoteResultButton.textContent = "SENDING...";
+            dayVoteAcknowledgementStatus.textContent = "Submitting your acknowledgement...";
+
+            try {
+
+                await connection.invoke("AcknowledgeDayVoteResult");
+
+                // This player has acknowledged.
+                // The server will start the next phase only when everyone has acknowledged.
+                dayVoteResultPopup.hidden = true;
+
+            }
+            catch (error) {
+
+                console.error("Day vote result acknowledgement failed:", error);
+
+                acknowledgeDayVoteResultButton.disabled = false;
+                acknowledgeDayVoteResultButton.textContent = "CONTINUE";
+
+                dayVoteAcknowledgementStatus.textContent =
+                    error.message || "Could not acknowledge the result. Please try again.";
+            }
+        });
+
+
+        // =========================================
+        // REMATCH
+        // =========================================
+
+        connection.on("GameResetToLobby", (code) => {
+
+            const lobbyUrl = '@Url.Action("Lobby", "Room")';
+
+            window.location.href =
+                `${lobbyUrl}?code=${encodeURIComponent(code)}&playerId=${encodeURIComponent(playerId)}`;
+        });
+
+
+        document.getElementById("rematchButton")?.addEventListener("click", async () => {
+
+            const button = document.getElementById("rematchButton");
+
+            button.disabled = true;
+            button.innerHTML = "<span>↻</span> STARTING REMATCH...";
+
+            try {
+                await connection.invoke("Rematch");
+            }
+            catch (error) {
+                console.error("Rematch failed:", error);
+
+                button.disabled = false;
+                button.innerHTML = "<span>↻</span> PLAY AGAIN";
+
+                winnerMessage.textContent =
+                    error.message || "Could not start the rematch. Please try again.";
+            }
+        });
+
+
+        // =========================================
+        // GAME FINISHED
+        // =========================================
+
+        connection.on("GameFinished", (winner) => {
+            showGameFinished(winner);
+        });
+
+
+        // =========================================
+        // LOAD MAFIA TARGETS
+        // =========================================
+
+        async function loadMafiaTargets() {
+
+            if (!isAlive || !isMafia) return;
+           
+            try {
+
+                const targets = await connection.invoke("GetMafiaTargets");
+
+                mafiaTargets.replaceChildren();
+
+                if (targets.length === 0) {
+                    mafiaTargets.textContent = "No eligible targets remain.";
+                    return;
+                }
+
+                targets.forEach(target => {
+
+                    const button = document.createElement("button");
+                    button.type = "button";
+                    button.className = "mafia-target-card";
+                    button.textContent = target.nickname;
+
+                    button.addEventListener("click", async () => {
+
+                        if (hasConfirmedMafiaVote) return;
+
+                        try {
+
+                            await connection.invoke("SelectMafiaTarget", target.id);
+
+                            selectedMafiaTargetId = target.id;
+
+                            mafiaTargets.querySelectorAll("button")
+                                .forEach(card => card.classList.remove("selected"));
+
+                            button.classList.add("selected");
+                            confirmMafiaVoteButton.disabled = false;
+
+                            mafiaStatus.textContent =
+                                `You've selected ${target.nickname}. Confirm when ready.`;
+                        }
+                        catch (error) {
+                            console.error("Mafia selection failed:", error);
+                            mafiaStatus.textContent = error.message || "Could not select this target.";
+                        }
+                    });
+
+                    mafiaTargets.appendChild(button);
+                });
+            }
+            catch (error) {
+                console.error("Could not load Mafia targets:", error);
+                mafiaStatus.textContent = error.message || "Could not load available targets.";
+            }
+        }
+
+
+        // =========================================
+        // LOAD LAWYER TARGETS
+        // =========================================
+
+        async function loadLawyerTargets() {
+
+
+            if (!isAlive || !isLawyer) return;
+
+            try {
+
+                const targets = await connection.invoke("GetLawyerTargets");
+
+                lawyerTargets.replaceChildren();
+
+                if (targets.length === 0) {
+                    lawyerTargets.textContent = "No living players remain.";
+                    return;
+                }
+
+                targets.forEach(target => {
+
+                    const button = document.createElement("button");
+                    button.type = "button";
+                    button.className = "mafia-target-card";
+                    button.textContent = target.nickname;
+
+                    button.addEventListener("click", async () => {
+
+                        if (hasConfirmedLawyerGuess) return;
+
+                        try {
+
+                            await connection.invoke("SelectLawyerTarget", target.id);
+
+                            selectedLawyerTargetId = target.id;
+
+                            lawyerTargets.querySelectorAll("button")
+                                .forEach(card => card.classList.remove("selected"));
+
+                            button.classList.add("selected");
+                            confirmLawyerGuessButton.disabled = false;
+
+                            lawyerStatus.textContent =
+                                `You've selected ${target.nickname}. Confirm when ready.`;
+                        }
+                        catch (error) {
+                            console.error("Lawyer selection failed:", error);
+                            lawyerStatus.textContent = error.message || "Could not select this player.";
+                        }
+                    });
+
+                    lawyerTargets.appendChild(button);
+                });
+            }
+            catch (error) {
+                console.error("Could not load Lawyer targets:", error);
+                lawyerStatus.textContent = error.message || "Could not load available players.";
+            }
+        }
+
+
+        // =========================================
+        // LOAD DOCTOR TARGETS
+        // =========================================
+
+        async function loadDoctorTargets() {
+
+            if (!isAlive || !isDoctor) return;
+            try {
+
+                const targets = await connection.invoke("GetDoctorTargets");
+
+                doctorTargets.replaceChildren();
+
+                if (targets.length === 0) {
+                    doctorTargets.textContent = "No living players remain.";
+                    return;
+                }
+
+                targets.forEach(target => {
+
+                    const button = document.createElement("button");
+                    button.type = "button";
+                    button.className = "mafia-target-card";
+                    button.textContent = target.nickname;
+
+                    button.addEventListener("click", async () => {
+
+                        if (hasConfirmedDoctorProtection) return;
+
+                        try {
+
+                            await connection.invoke("SelectDoctorTarget", target.id);
+
+                            selectedDoctorTargetId = target.id;
+
+                            doctorTargets.querySelectorAll("button")
+                                .forEach(card => card.classList.remove("selected"));
+
+                            button.classList.add("selected");
+                            confirmDoctorProtectionButton.disabled = false;
+
+                            doctorStatus.textContent =
+                                `You've chosen to protect ${target.nickname}. Confirm when ready.`;
+                        }
+                        catch (error) {
+                            console.error("Doctor selection failed:", error);
+                            doctorStatus.textContent = error.message || "Could not select this player.";
+                        }
+                    });
+
+                    doctorTargets.appendChild(button);
+                });
+            }
+            catch (error) {
+                console.error("Could not load Doctor targets:", error);
+                doctorStatus.textContent = error.message || "Could not load available players.";
+            }
+        }
+
+
+        // =========================================
+        // LOAD DETECTIVE TARGETS
+        // =========================================
+
+        async function loadDetectiveTargets() {
+
+            if (!isAlive || !isDetective) return;
+
+            try {
+
+                const targets = await connection.invoke("GetDetectiveTargets");
+
+                detectiveTargets.replaceChildren();
+
+                if (targets.length === 0) {
+                    detectiveTargets.textContent = "No eligible players remain.";
+                    return;
+                }
+
+                targets.forEach(target => {
+
+                    const button = document.createElement("button");
+                    button.type = "button";
+                    button.className = "detective-target-card";
+                    button.textContent = target.nickname;
+
+                    button.addEventListener("click", async () => {
+
+                        if (hasConfirmedDetectiveInvestigation) return;
+
+                        try {
+
+                            await connection.invoke("SelectDetectiveTarget", target.id);
+
+                            selectedDetectiveTargetId = target.id;
+                            detectiveSelectedName.textContent = target.nickname;
+
+                            detectiveTargets.querySelectorAll("button")
+                                .forEach(card => card.classList.remove("selected"));
+
+                            button.classList.add("selected");
+                            confirmDetectiveButton.disabled = false;
+
+                            detectiveStatus.textContent =
+                                `You've selected ${target.nickname}. Confirm your investigation when ready.`;
+                        }
+                        catch (error) {
+                            console.error("Detective selection failed:", error);
+                            detectiveStatus.textContent = error.message || "Could not select this player.";
+                        }
+                    });
+
+                    detectiveTargets.appendChild(button);
+                });
+            }
+            catch (error) {
+                console.error("Could not load Detective targets:", error);
+                detectiveStatus.textContent = error.message || "Could not load available players.";
+            }
+        }
+
+
+        // =========================================
+        // LOAD DAYTIME VOTE TARGETS
+        // =========================================
+
+        async function loadDayVoteTargets() {
+
+            selectedDayVoteTargetId = null;
+            selectedDayVoteIsSkip = false;
+            hasConfirmedDayVote = false;
+
+            dayVoteTargets.replaceChildren();
+            confirmDayVoteButton.disabled = true;
+
+            skipDayVoteButton.classList.remove("selected");
+            skipDayVoteButton.setAttribute("aria-pressed", "false");
+            skipDayVoteButton.disabled = false;
+
+            try {
+
+                const response = await connection.invoke("GetDayVoteTargets");
+
+                dayVoteTargets.replaceChildren();
+
+                // Eliminated players can watch public voting,
+                // but cannot select or confirm a vote.
+                if (!response.isAlive) {
+
+                    dayVoteTargets.textContent =
+                        "You've been eliminated. You can still watch the public vote.";
+
+                    confirmDayVoteButton.disabled = true;
+                    skipDayVoteButton.disabled = true;
+
+                    dayVoteStatus.textContent = "You are spectating this voting round.";
+
+                    return;
+                }
+
+                const targets = response.targets ?? [];
+
+                targets.forEach(target => {
+
+                    const button = document.createElement("button");
+                    button.type = "button";
+                    button.className = "day-vote-target";
+                    button.textContent = target.nickname;
+
+                    button.addEventListener("click", async () => {
+
+                        if (hasConfirmedDayVote) return;
+
+                        try {
+
+                            await connection.invoke("SelectDayVote", target.id);
+
+                            selectedDayVoteTargetId = target.id;
+                            selectedDayVoteIsSkip = false;
+
+                            dayVoteTargets.querySelectorAll("button")
+                                .forEach(card => card.classList.remove("selected"));
+
+                            skipDayVoteButton.classList.remove("selected");
+                            skipDayVoteButton.setAttribute("aria-pressed", "false");
+
+                            button.classList.add("selected");
+                            confirmDayVoteButton.disabled = false;
+
+                            dayVoteStatus.textContent =
+                                `Your vote is ready for ${target.nickname}. Confirm when ready.`;
+                        }
+                        catch (error) {
+                            console.error("Day vote selection failed:", error);
+                            dayVoteStatus.textContent = error.message || "Could not select this player.";
+                        }
+                    });
+
+                    dayVoteTargets.appendChild(button);
+                });
+
+                if (targets.length === 0) {
+                    dayVoteTargets.textContent = "No eligible players remain. You can still vote to skip.";
+                }
+            }
+            catch (error) {
+
+                console.error("Could not load daytime targets:", error);
+
+                dayVoteTargets.textContent =
+                    "Could not load voting targets. Please try again.";
+
+                confirmDayVoteButton.disabled = true;
+                skipDayVoteButton.disabled = true;
+                dayVoteStatus.textContent = error.message || "Voting targets could not be loaded.";
+            }
+        }
+
+
+        // =========================================
+        // SELECT SKIP AS A DAYTIME VOTE
+        // =========================================
+
+        skipDayVoteButton.addEventListener("click", async () => {
+
+            if (hasConfirmedDayVote) return;
+
+            try {
+
+                // This submits SKIP as the player's vote selection.
+                // It does not confirm the vote yet.
+                await connection.invoke("SkipDayVote");
+
+                selectedDayVoteTargetId = "__SKIP__";
+                selectedDayVoteIsSkip = true;
+
+                dayVoteTargets.querySelectorAll("button")
+                    .forEach(button => button.classList.remove("selected"));
+
+                skipDayVoteButton.classList.add("selected");
+                skipDayVoteButton.setAttribute("aria-pressed", "true");
+
+                confirmDayVoteButton.disabled = false;
+
+                dayVoteStatus.textContent =
+                    "You've selected SKIP. Confirm your vote when ready.";
+            }
+            catch (error) {
+
+                console.error("Skip vote selection failed:", error);
+
+                dayVoteStatus.textContent =
+                    error.message || "Could not select Skip.";
+            }
+        });
+
+
+        // =========================================
+        // SHOW ROLE HEADQUARTERS
+        // =========================================
+
+        async function showMafiaHeadquarters(dayNumber) {
+
+            if (!isMafia) return;
+
+            mafiaHeadquarters.hidden = false;
+            mafiaNightLabel.textContent = `NIGHT ${dayNumber}`;
+
+            await loadMafiaTargets();
+        }
+
+
+        async function showLawyerHeadquarters(dayNumber) {
+
+            lawyerNight.hidden = false;
+            lawyerNightNumber.textContent = `NIGHT ${dayNumber}`;
+
+            await loadLawyerTargets();
+        }
+
+
+        async function showDoctorHeadquarters(dayNumber) {
+
+            doctorNight.hidden = false;
+            doctorNightNumber.textContent = `NIGHT ${dayNumber}`;
+
+            await loadDoctorTargets();
+        }
+
+
+        async function showDetectiveHeadquarters(dayNumber) {
+
+            if (!isDetective) return;
+
+            detectiveHeadquarters.hidden = false;
+            detectiveNightLabel.textContent = `NIGHT ${dayNumber}`;
+            detectiveResult.hidden = true;
+
+            await loadDetectiveTargets();
+        }
+
+
+        // =========================================
+        // CONFIRM MAFIA VOTE
+        // =========================================
+
+        confirmMafiaVoteButton.addEventListener("click", async () => {
+
+            if (!selectedMafiaTargetId || hasConfirmedMafiaVote) return;
+
+            confirmMafiaVoteButton.disabled = true;
+            confirmMafiaVoteButton.textContent = "CONFIRMING...";
+
+            try {
+
+                await connection.invoke("ConfirmMafiaVote");
+
+                hasConfirmedMafiaVote = true;
+                confirmMafiaVoteButton.textContent = "🔒 VOTE LOCKED";
+
+                mafiaStatus.textContent =
+                    "Your selection is locked. Waiting for your teammates...";
+            }
+            catch (error) {
+
+                console.error("Mafia confirmation failed:", error);
+
+                confirmMafiaVoteButton.disabled = false;
+                confirmMafiaVoteButton.textContent = "CONFIRM MY VOTE";
+
+                mafiaStatus.textContent = error.message || "Could not confirm your vote.";
+            }
+        });
+
+
+        // =========================================
+        // CONFIRM LAWYER GUESS
+        // =========================================
+
+        confirmLawyerGuessButton.addEventListener("click", async () => {
+
+            if (!selectedLawyerTargetId || hasConfirmedLawyerGuess) return;
+
+            confirmLawyerGuessButton.disabled = true;
+            confirmLawyerGuessButton.textContent = "CONFIRMING...";
+
+            try {
+
+                // Deliberately does NOT return whether the guess was correct.
+                await connection.invoke("ConfirmLawyerGuess");
+
+                hasConfirmedLawyerGuess = true;
+
+                confirmLawyerGuessButton.textContent = "🔒 GUESS SUBMITTED";
+
+                lawyerTargets.querySelectorAll("button").forEach(button => {
+                    button.disabled = true;
+                });
+
+                lawyerStatus.textContent =
+                    "✓ Your guess has been submitted. Waiting for the next phase.";
+            }
+            catch (error) {
+
+                console.error("Lawyer confirmation failed:", error);
+
+                confirmLawyerGuessButton.disabled = false;
+                confirmLawyerGuessButton.textContent = "CONFIRM MY GUESS";
+
+                lawyerStatus.textContent =
+                    error.message || "Could not confirm your guess.";
+            }
+        });
+
+
+        // =========================================
+        // CONFIRM DOCTOR PROTECTION
+        // =========================================
+
+        confirmDoctorProtectionButton.addEventListener("click", async () => {
+
+            if (!selectedDoctorTargetId || hasConfirmedDoctorProtection) return;
+
+            confirmDoctorProtectionButton.disabled = true;
+            confirmDoctorProtectionButton.textContent = "CONFIRMING...";
+
+            try {
+
+                await connection.invoke("ConfirmDoctorProtection");
+
+                hasConfirmedDoctorProtection = true;
+                confirmDoctorProtectionButton.textContent = "🔒 PROTECTION LOCKED";
+
+                doctorTargets.querySelectorAll("button").forEach(button => {
+                    button.disabled = true;
+                });
+
+                doctorStatus.textContent = "Protection confirmed. Your choice is locked.";
+            }
+            catch (error) {
+
+                console.error("Doctor confirmation failed:", error);
+
+                confirmDoctorProtectionButton.disabled = false;
+                confirmDoctorProtectionButton.textContent = "CONFIRM PROTECTION";
+
+                doctorStatus.textContent =
+                    error.message || "Could not confirm your protection.";
+            }
+        });
+
+
+        // =========================================
+        // CONFIRM DETECTIVE INVESTIGATION
+        // =========================================
+
+        confirmDetectiveButton.addEventListener("click", async () => {
+
+            if (!selectedDetectiveTargetId || hasConfirmedDetectiveInvestigation) return;
+
+            confirmDetectiveButton.disabled = true;
+            confirmDetectiveButton.textContent = "CONFIRMING...";
+
+            try {
+
+                await connection.invoke("ConfirmDetectiveInvestigation");
+
+                hasConfirmedDetectiveInvestigation = true;
+
+                confirmDetectiveButton.textContent = "🔒 INVESTIGATION SUBMITTED";
+
+                detectiveTargets.querySelectorAll("button").forEach(button => {
+                    button.disabled = true;
+                });
+
+                detectiveStatus.textContent =
+                    "Investigation submitted. Waiting for your private result...";
+            }
+            catch (error) {
+
+                console.error("Detective confirmation failed:", error);
+
+                confirmDetectiveButton.disabled = false;
+                confirmDetectiveButton.textContent = "BEGIN INVESTIGATION";
+
+                detectiveStatus.textContent =
+                    error.message || "Could not confirm your investigation.";
+            }
+        });
+
+
+        // =========================================
+        // CONFIRM DAYTIME VOTE
+        // =========================================
+
+        confirmDayVoteButton.addEventListener("click", async () => {
+
+            if (!selectedDayVoteTargetId || hasConfirmedDayVote) return;
+
+            confirmDayVoteButton.disabled = true;
+            skipDayVoteButton.disabled = true;
+            confirmDayVoteButton.textContent = "CONFIRMING...";
+
+            try {
+
+                // Both a player selection and SKIP use this same confirmation.
+                await connection.invoke("ConfirmDayVote");
+
+                hasConfirmedDayVote = true;
+                confirmDayVoteButton.textContent = "🔒 VOTE LOCKED";
+
+                dayVoteTargets.querySelectorAll("button").forEach(button => {
+                    button.disabled = true;
+                });
+
+                dayVoteStatus.textContent =
+                    selectedDayVoteIsSkip
+                        ? "Your Skip vote is locked. Waiting for the other players..."
+                        : "Your vote is locked. Waiting for the other players...";
+            }
+            catch (error) {
+
+                console.error("Day vote confirmation failed:", error);
+
+                confirmDayVoteButton.disabled = false;
+                skipDayVoteButton.disabled = false;
+                confirmDayVoteButton.textContent = "CONFIRM MY VOTE";
+
+                dayVoteStatus.textContent =
+                    error.message || "Could not confirm your vote.";
+            }
+        });
+
+
+        // =========================================
+        // CONNECTION AND RECONNECTION
+        // =========================================
+
+        async function joinGameRoom() {
+            await connection.invoke("JoinRoom", roomCode, playerId);
+        }
+
+
+        connection.onreconnected(async () => {
+
+            try {
+                await joinGameRoom();
+                console.log("Successfully rejoined the game.");
+            }
+            catch (error) {
+                console.error("Could not rejoin game room:", error);
+            }
+        });
+
+
+        connection.onclose(error => {
+
+            if (error) {
+                console.error("SignalR connection closed:", error);
+            }
+        });
+
+
+        async function startConnection() {
+
+            try {
+
+                await connection.start();
+                await joinGameRoom();
+
+                gameStatus.textContent =
+                    "Connected. Reveal your role when you're ready.";
+            }
+            catch (error) {
+
+                console.error("SignalR connection error:", error);
+
+                gameStatus.textContent =
+                    "Connection failed. Please refresh the page.";
+            }
+        }
+
+
+        // =========================================
+        // INITIALIZE
+        // =========================================
+
+        startConnection();
+
+    </script>
+}

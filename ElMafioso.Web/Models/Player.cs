@@ -14,9 +14,10 @@ public class Player
 
     public HashSet<string> ConnectionIds { get; set; } = new();
 
-
+    public bool HasConfirmedRole { get; set; } = false;
 
     // Assigned when the host starts the game.
     public GameRole? Role { get; set; }
-        
+
+
 }

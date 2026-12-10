@@ -1,0 +1,2012 @@
+/* =========================================
+   GAME ROLE REVEAL
+========================================= */
+
+.role-card-wrapper {
+  width: 280px;
+  height: 390px;
+  margin: 35px auto;
+  perspective: 1200px;
+}
+
+.role-card-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 1s cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+
+.role-card-wrapper.revealed .role-card-inner {
+  transform: rotateY(180deg);
+}
+
+.role-card-front,
+.role-card-back {
+  position: absolute;
+  inset: 0;
+  padding: 25px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+
+  background: linear-gradient(145deg, #25191a, #100e10);
+  border: 1px solid var(--gold);
+  border-radius: 14px;
+
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.role-card-back {
+  transform: rotateY(180deg);
+}
+
+.card-symbol {
+  font-size: 65px;
+  color: var(--gold);
+}
+
+.role-card-front h2,
+.role-card-back h2 {
+  font-family: "Cormorant Garamond", serif;
+  font-size: 36px;
+  letter-spacing: 3px;
+  color: var(--text);
+}
+
+.role-card-front span {
+  color: var(--gold);
+  font-size: 10px;
+  letter-spacing: 2px;
+}
+
+.role-description {
+  color: var(--muted);
+  line-height: 1.7;
+  max-width: 220px;
+}
+
+.reveal-button,
+.ready-button {
+  padding: 14px 32px;
+  border: 1px solid var(--gold);
+  background: var(--red);
+  color: white;
+  font-weight: bold;
+  letter-spacing: 2px;
+  cursor: pointer;
+  transition: 0.25s ease;
+}
+
+.reveal-button:hover,
+.ready-button:hover {
+  transform: translateY(-3px);
+}
+
+.ready-button {
+  background: transparent;
+  color: var(--gold);
+}
+
+.game-status,
+.ready-count {
+  color: var(--muted);
+  margin-top: 20px;
+}
+
+/* =========================================
+   PREMIUM ROLE REVEAL ENHANCEMENTS
+========================================= */
+
+.game-page {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  text-align: center;
+  padding: 45px 20px 70px;
+  background:
+    radial-gradient(
+      ellipse at 50% 35%,
+      rgba(128, 20, 35, 0.2),
+      transparent 55%
+    ),
+    var(--background);
+}
+
+.game-page::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.12;
+  background-image: radial-gradient(var(--gold) 0.7px, transparent 0.7px);
+  background-size: 28px 28px;
+}
+
+.role-card-wrapper {
+  width: min(310px, 82vw);
+  height: 420px;
+  margin: 45px auto 35px;
+  perspective: 1600px;
+}
+
+.role-card-inner {
+  transition: transform 1.15s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.role-card-front,
+.role-card-back {
+  overflow: hidden;
+  border: 1px solid rgba(212, 175, 55, 0.65);
+  border-radius: 16px;
+  background:
+    radial-gradient(
+      circle at 50% 25%,
+      rgba(128, 20, 35, 0.32),
+      transparent 55%
+    ),
+    linear-gradient(145deg, #291a1c, #100d0f 75%);
+  box-shadow:
+    0 25px 70px rgba(0, 0, 0, 0.55),
+    inset 0 0 35px rgba(212, 175, 55, 0.035);
+}
+
+.role-card-front::before,
+.role-card-back::before {
+  content: "";
+  position: absolute;
+  inset: 12px;
+  border: 1px solid rgba(212, 175, 55, 0.25);
+  border-radius: 9px;
+  pointer-events: none;
+}
+
+.role-card-front::after,
+.role-card-back::after {
+  content: "✦";
+  position: absolute;
+  top: 20px;
+  right: 25px;
+  color: rgba(212, 175, 55, 0.6);
+  font-size: 17px;
+}
+
+.card-symbol {
+  text-shadow: 0 0 25px rgba(212, 175, 55, 0.4);
+  animation: symbolGlow 3s ease-in-out infinite;
+}
+
+.role-card-front p,
+.role-card-back > p:first-child {
+  color: var(--gold);
+  font-size: 10px;
+  letter-spacing: 5px;
+  text-transform: uppercase;
+}
+
+.role-card-front h2 {
+  font-size: 43px;
+  line-height: 1.2;
+  text-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+}
+
+.role-card-back h2 {
+  color: var(--gold);
+  text-shadow: 0 0 20px rgba(212, 175, 55, 0.15);
+}
+
+.role-description {
+  font-size: 14px;
+  line-height: 1.9;
+  color: #d7ceca;
+}
+
+.reveal-button,
+.ready-button {
+  min-width: 210px;
+  padding: 16px 30px;
+  border-radius: 3px;
+  font-size: 11px;
+  letter-spacing: 3px;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.25);
+}
+
+.reveal-button {
+  background: linear-gradient(135deg, #a51d32, #6f1020);
+}
+
+.ready-button {
+  border-color: var(--gold);
+  background: linear-gradient(135deg, #30231a, #17110f);
+}
+
+.reveal-button:hover,
+.ready-button:hover {
+  box-shadow:
+    0 8px 30px rgba(128, 20, 35, 0.3),
+    0 0 15px rgba(212, 175, 55, 0.12);
+}
+
+.game-status {
+  font-size: 13px;
+  letter-spacing: 0.5px;
+  margin-top: 25px;
+}
+
+.ready-count {
+  color: var(--gold);
+  font-size: 11px;
+  letter-spacing: 3px;
+  margin-top: 12px;
+}
+
+/* =========================================
+   MAFIA HEADQUARTERS
+========================================= */
+
+.mafia-headquarters {
+  width: min(100%, 650px);
+  margin: 50px auto 30px;
+  padding: 30px 24px;
+  border: 1px solid rgba(220, 20, 60, 0.35);
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: 0 15px 45px rgba(0, 0, 0, 0.25);
+}
+
+.mafia-headquarters[hidden] {
+  display: none;
+}
+
+.mafia-heading {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.mafia-eyebrow {
+  color: var(--red-light);
+  font-size: 0.75rem;
+  letter-spacing: 3px;
+}
+
+.mafia-heading h2 {
+  color: var(--gold);
+  margin: 12px 0;
+}
+
+.mafia-heading > p:last-child {
+  color: var(--muted);
+  letter-spacing: 2px;
+}
+
+.mafia-panel {
+  margin-top: 24px;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.mafia-panel h3 {
+  color: var(--gold);
+  font-size: 1rem;
+  margin-bottom: 16px;
+}
+
+.mafia-instruction {
+  color: var(--muted);
+  font-size: 0.85rem;
+  margin-bottom: 16px;
+}
+
+.mafia-teammate {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.mafia-teammate:last-child {
+  border-bottom: none;
+}
+
+.mafia-teammate-details {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.mafia-teammate-details strong {
+  color: var(--text);
+}
+
+.mafia-teammate-details span {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.mafia-locked,
+.mafia-pending {
+  white-space: nowrap;
+  font-size: 0.75rem;
+  font-weight: bold;
+}
+
+.mafia-locked {
+  color: #36a878;
+}
+
+.mafia-pending {
+  color: var(--gold);
+}
+
+.mafia-targets {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.mafia-target-card {
+  padding: 16px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--background);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.mafia-target-card:hover {
+  border-color: var(--red-light);
+  transform: translateY(-2px);
+}
+
+.mafia-target-card.selected {
+  border-color: var(--red-light);
+  background: rgba(220, 20, 60, 0.15);
+  box-shadow: 0 0 0 1px var(--red-light);
+}
+
+.mafia-target-card:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.confirm-mafia-button {
+  width: 100%;
+  margin-top: 24px;
+  padding: 16px;
+  border: none;
+  border-radius: 10px;
+  background: var(--red);
+  color: white;
+  font-weight: bold;
+  letter-spacing: 1px;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.confirm-mafia-button:hover:not(:disabled) {
+  filter: brightness(1.15);
+}
+
+.confirm-mafia-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.mafia-status {
+  margin-top: 14px;
+  color: var(--muted);
+  text-align: center;
+  font-size: 0.85rem;
+}
+
+@media (max-width: 480px) {
+  .mafia-headquarters {
+    padding: 22px 14px;
+  }
+
+  .mafia-teammate {
+    align-items: flex-start;
+  }
+
+  .mafia-targets {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* =========================================
+   CITIZEN NIGHT EXPERIENCE
+========================================= */
+
+.citizen-night {
+  min-height: 75vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 50px 20px;
+  text-align: center;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(128, 20, 35, 0.22),
+    transparent 65%
+  );
+  animation: nightAppear 1.2s ease forwards;
+}
+
+.citizen-night[hidden] {
+  display: none;
+}
+
+.citizen-night-content {
+  width: 100%;
+  max-width: 650px;
+}
+
+.night-icon {
+  font-size: 65px;
+  color: var(--red-light);
+  margin-bottom: 20px;
+  animation: nightPulse 3s ease-in-out infinite;
+}
+
+.citizen-eyebrow {
+  color: var(--red-light);
+  letter-spacing: 5px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.citizen-night h2 {
+  font-family: "Cormorant Garamond", serif;
+  font-size: clamp(42px, 8vw, 76px);
+  line-height: 0.95;
+  letter-spacing: 3px;
+  margin: 25px 0;
+  color: var(--text);
+  text-shadow: 0 0 30px rgba(220, 20, 60, 0.3);
+}
+
+.night-divider {
+  width: 80px;
+  height: 2px;
+  background: var(--red);
+  margin: 30px auto;
+}
+
+.citizen-message {
+  font-family: "Cormorant Garamond", serif;
+  font-size: 25px;
+  color: var(--text);
+  font-style: italic;
+}
+
+.night-warning {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 35px;
+  color: var(--red-light);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 3px;
+}
+
+.night-pulse {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--red);
+  box-shadow: 0 0 15px var(--red);
+  animation: nightPulse 1.5s ease-in-out infinite;
+}
+
+.citizen-subtext {
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 25px;
+  letter-spacing: 1px;
+}
+
+@keyframes nightPulse {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(0.9);
+  }
+
+  50% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+}
+
+@keyframes nightAppear {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes symbolGlow {
+  0%,
+  100% {
+    text-shadow: 0 0 12px rgba(212, 175, 55, 0.2);
+  }
+
+  50% {
+    text-shadow: 0 0 30px rgba(212, 175, 55, 0.65);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .role-card-inner {
+    transition: none;
+  }
+
+  .card-symbol {
+    animation: none;
+  }
+}
+/* =========================================
+   GAME SCREEN MANAGEMENT
+========================================= */
+
+.game-screen {
+  width: 100%;
+  min-height: 75vh;
+  animation: nightAppear 0.7s ease forwards;
+}
+
+#gamePhaseScreen {
+  padding-top: 30px;
+}
+.game-screen[hidden] {
+  display: none !important;
+}
+
+/* =========================================
+   NIGHT ROLE SCREENS
+========================================= */
+
+.game-screen[hidden],
+#mafiaHeadquarters[hidden],
+#lawyerNight[hidden],
+#doctorNight[hidden],
+#detectiveHeadquarters[hidden],
+#citizenNight[hidden] {
+  display: none !important;
+}
+
+/* =========================================
+   DOCTOR AND LAWYER MAIN LAYOUT
+========================================= */
+
+.doctor-night,
+.lawyer-night {
+  width: 100%;
+  max-width: 680px;
+  margin: 35px auto;
+  padding: 35px 25px;
+  text-align: center;
+  color: var(--text);
+
+  background:
+    radial-gradient(circle at 50% 0%, rgba(128, 20, 35, 0.18), transparent 55%),
+    var(--surface);
+
+  border: 1px solid var(--border);
+  border-radius: 18px;
+
+  box-shadow: 0 15px 50px rgba(0, 0, 0, 0.25);
+}
+
+/* =========================================
+   DOCTOR SCREEN
+========================================= */
+
+.doctor-night .private-label {
+  color: var(--red-light);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 3px;
+}
+
+.doctor-night .night-role-icon {
+  margin: 25px auto 10px;
+  color: var(--gold);
+  font-size: 3.5rem;
+}
+
+.doctor-night h1,
+.lawyer-heading h2 {
+  margin: 10px 0;
+  font-family: "Cormorant Garamond", serif;
+  font-size: clamp(2rem, 6vw, 3rem);
+  letter-spacing: 2px;
+}
+
+.doctor-night .night-description,
+.lawyer-instruction {
+  max-width: 480px;
+  margin: 12px auto 22px;
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+.doctor-night .night-round,
+.lawyer-heading > p:last-child {
+  display: inline-block;
+  margin: 15px 0 25px;
+  padding: 8px 18px;
+  color: var(--gold);
+  border: 1px solid var(--border);
+  border-radius: 30px;
+  font-size: 0.8rem;
+  letter-spacing: 2px;
+}
+
+.doctor-night h2,
+.lawyer-panel h3 {
+  margin: 15px 0;
+  font-size: 1.15rem;
+  letter-spacing: 1.5px;
+}
+
+.doctor-night .night-instruction {
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+/* =========================================
+   LAWYER SCREEN
+========================================= */
+
+.lawyer-eyebrow {
+  color: var(--red-light);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 3px;
+}
+
+.lawyer-panel {
+  margin: 25px 0;
+}
+
+/* =========================================
+   DOCTOR AND LAWYER TARGET BUTTONS
+========================================= */
+
+#doctorTargets,
+#lawyerTargets {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 25px 0;
+}
+
+#doctorTargets .mafia-target-card,
+#lawyerTargets .mafia-target-card {
+  width: 100%;
+  min-height: 55px;
+  padding: 13px;
+
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.035);
+
+  border: 1px solid var(--border);
+  border-radius: 10px;
+
+  font: inherit;
+  cursor: pointer;
+
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.2s ease;
+}
+
+#doctorTargets .mafia-target-card:hover,
+#lawyerTargets .mafia-target-card:hover {
+  border-color: var(--gold);
+  transform: translateY(-2px);
+}
+
+#doctorTargets .mafia-target-card.selected,
+#lawyerTargets .mafia-target-card.selected {
+  color: white;
+  background: rgba(128, 20, 35, 0.45);
+  border-color: var(--red-light);
+
+  box-shadow: 0 0 15px rgba(128, 20, 35, 0.2);
+}
+
+#doctorTargets .mafia-target-card:disabled,
+#lawyerTargets .mafia-target-card:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* =========================================
+   DOCTOR AND LAWYER CONFIRMATION BUTTONS
+========================================= */
+
+#confirmDoctorProtection,
+#confirmLawyerGuess {
+  width: 100%;
+  max-width: 360px;
+  min-height: 54px;
+  margin: 15px auto;
+  padding: 14px 20px;
+
+  color: white;
+  background: var(--red);
+
+  border: 1px solid var(--red-light);
+  border-radius: 9px;
+
+  font-weight: 700;
+  letter-spacing: 1.5px;
+
+  cursor: pointer;
+
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease;
+}
+
+#confirmDoctorProtection:hover:not(:disabled),
+#confirmLawyerGuess:hover:not(:disabled) {
+  transform: translateY(-2px);
+}
+
+#confirmDoctorProtection:disabled,
+#confirmLawyerGuess:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* =========================================
+   DOCTOR AND LAWYER STATUS
+========================================= */
+
+#doctorStatus,
+#lawyerStatus {
+  min-height: 25px;
+  margin-top: 18px;
+  color: var(--gold);
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+/* =========================================
+   MOBILE RESPONSIVENESS
+========================================= */
+
+@media (max-width: 600px) {
+  .doctor-night,
+  .lawyer-night {
+    margin: 20px auto;
+    padding: 25px 16px;
+  }
+
+  #doctorTargets,
+  #lawyerTargets {
+    grid-template-columns: 1fr;
+  }
+
+  .doctor-night h1,
+  .lawyer-heading h2 {
+    font-size: 2rem;
+  }
+}
+
+/* =========================================
+   DETECTIVE INVESTIGATION EXPERIENCE
+========================================= */
+
+.detective-headquarters {
+  position: relative;
+  width: min(100%, 760px);
+  margin: 35px auto;
+  padding: 30px;
+  overflow: hidden;
+  text-align: left;
+  color: var(--text);
+
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(128, 20, 35, 0.2), transparent 55%),
+    linear-gradient(145deg, #191719, #100f11);
+
+  border: 1px solid rgba(212, 175, 55, 0.3);
+  border-radius: 18px;
+
+  box-shadow:
+    0 25px 70px rgba(0, 0, 0, 0.4),
+    inset 0 0 50px rgba(212, 175, 55, 0.025);
+
+  animation: detectiveAppear 0.7s ease both;
+}
+
+.detective-headquarters[hidden] {
+  display: none !important;
+}
+
+.detective-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid rgba(212, 175, 55, 0.15);
+}
+
+.detective-private-label,
+.detective-night-badge {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.detective-private-label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--red-light);
+}
+
+.detective-live-dot {
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--red-light);
+  box-shadow: 0 0 12px var(--red-light);
+  animation: detectivePulse 1.8s infinite;
+}
+
+.detective-night-badge {
+  padding: 9px 14px;
+  color: var(--gold);
+  border: 1px solid rgba(212, 175, 55, 0.35);
+  border-radius: 30px;
+}
+
+/* HERO */
+
+.detective-hero {
+  padding: 45px 15px 38px;
+  text-align: center;
+}
+
+.detective-emblem {
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  margin: 0 auto 22px;
+
+  color: var(--gold);
+  font-size: 55px;
+  line-height: 1;
+
+  border: 1px solid rgba(212, 175, 55, 0.45);
+  border-radius: 50%;
+
+  background: radial-gradient(
+    circle,
+    rgba(212, 175, 55, 0.12),
+    transparent 70%
+  );
+
+  box-shadow:
+    0 0 35px rgba(212, 175, 55, 0.08),
+    inset 0 0 20px rgba(212, 175, 55, 0.06);
+}
+
+.detective-eyebrow {
+  color: var(--red-light);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 4px;
+}
+
+.detective-hero h1 {
+  margin: 17px 0;
+  font-family: "Cormorant Garamond", serif;
+  font-size: clamp(42px, 8vw, 65px);
+  line-height: 0.95;
+  letter-spacing: 4px;
+  color: var(--text);
+}
+
+.detective-hero h1 span {
+  color: var(--gold);
+}
+
+.detective-intro {
+  max-width: 430px;
+  margin: 20px auto 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.9;
+}
+
+/* CASE FILE */
+
+.detective-case-file {
+  padding: 25px;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid rgba(212, 175, 55, 0.2);
+  border-radius: 13px;
+}
+
+.case-file-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.case-file-label {
+  color: var(--red-light);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 3px;
+}
+
+.case-file-heading h2 {
+  margin: 8px 0 0;
+  font-family: "Cormorant Garamond", serif;
+  font-size: 25px;
+  letter-spacing: 1.5px;
+  color: var(--text);
+}
+
+.case-file-stamp {
+  padding: 7px 10px;
+  color: var(--red-light);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  border: 1px solid rgba(220, 20, 60, 0.4);
+  transform: rotate(-4deg);
+}
+
+.detective-instruction {
+  margin: 15px 0 25px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.detective-target-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+  color: var(--gold);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.detective-targets {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.detective-loading {
+  grid-column: 1 / -1;
+  color: var(--muted);
+  text-align: center;
+  padding: 20px;
+}
+
+/* SUSPECT CARDS */
+
+.detective-target-card {
+  position: relative;
+  min-height: 76px;
+  padding: 17px 15px 17px 48px;
+
+  color: var(--text);
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.045),
+    rgba(255, 255, 255, 0.015)
+  );
+
+  border: 1px solid var(--border);
+  border-radius: 9px;
+
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: left;
+
+  cursor: pointer;
+
+  transition:
+    transform 0.2s ease,
+    background 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.detective-target-card::before {
+  content: "♟";
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+  font-size: 21px;
+}
+
+.detective-target-card::after {
+  content: "SELECT";
+  position: absolute;
+  right: 12px;
+  bottom: 7px;
+  color: var(--muted);
+  font-size: 7px;
+  letter-spacing: 1px;
+  opacity: 0.7;
+}
+
+.detective-target-card:hover:not(:disabled) {
+  transform: translateY(-3px);
+  border-color: var(--gold);
+  background: rgba(212, 175, 55, 0.07);
+}
+
+.detective-target-card.selected {
+  color: white;
+  background: linear-gradient(
+    135deg,
+    rgba(128, 20, 35, 0.4),
+    rgba(128, 20, 35, 0.12)
+  );
+
+  border-color: var(--red-light);
+
+  box-shadow:
+    0 0 0 1px rgba(220, 20, 60, 0.2),
+    0 5px 20px rgba(128, 20, 35, 0.15);
+}
+
+.detective-target-card.selected::before {
+  content: "✓";
+  color: var(--gold);
+}
+
+.detective-target-card.selected::after {
+  content: "SELECTED";
+  color: var(--gold);
+}
+
+.detective-target-card:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* SELECTED SUSPECT */
+
+.detective-selection {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 24px;
+  padding: 17px;
+
+  background: rgba(212, 175, 55, 0.045);
+  border: 1px solid rgba(212, 175, 55, 0.2);
+  border-radius: 9px;
+}
+
+.selection-indicator {
+  width: 9px;
+  height: 9px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 12px rgba(212, 175, 55, 0.5);
+}
+
+.detective-selection div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.selection-label {
+  color: var(--muted);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.detective-selection strong {
+  color: var(--gold);
+  font-size: 13px;
+  letter-spacing: 1px;
+}
+
+/* INVESTIGATION BUTTON */
+
+.confirm-detective-button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+
+  width: 100%;
+  min-height: 60px;
+  margin-top: 22px;
+  padding: 15px;
+
+  color: white;
+  background: linear-gradient(135deg, #a51d32, #681020);
+
+  border: 1px solid rgba(220, 20, 60, 0.6);
+  border-radius: 9px;
+
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 2px;
+
+  cursor: pointer;
+
+  transition: 0.25s ease;
+}
+
+.confirm-detective-button span {
+  font-size: 25px;
+}
+
+.confirm-detective-button:hover:not(:disabled) {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 30px rgba(165, 29, 50, 0.3);
+}
+
+.confirm-detective-button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.detective-status {
+  min-height: 24px;
+  margin: 17px 0;
+  color: var(--muted);
+  font-size: 12px;
+  text-align: center;
+  line-height: 1.7;
+}
+
+/* INVESTIGATION RESULT */
+
+.detective-result {
+  margin-top: 30px;
+  padding: 27px 22px;
+  text-align: center;
+
+  background:
+    radial-gradient(
+      circle at 50% 0%,
+      rgba(212, 175, 55, 0.12),
+      transparent 65%
+    ),
+    #151315;
+
+  border: 1px solid rgba(212, 175, 55, 0.4);
+  border-radius: 13px;
+
+  animation: detectiveResultAppear 0.65s ease both;
+}
+
+.detective-result[hidden] {
+  display: none !important;
+}
+
+.result-topline {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  color: var(--muted);
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+.result-icon {
+  display: grid;
+  place-items: center;
+  width: 75px;
+  height: 75px;
+  margin: 28px auto 18px;
+
+  color: var(--gold);
+  font-size: 43px;
+
+  border: 1px solid rgba(212, 175, 55, 0.4);
+  border-radius: 50%;
+  background: rgba(212, 175, 55, 0.06);
+}
+
+.result-eyebrow {
+  color: var(--gold);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 4px;
+}
+
+.detective-result h2 {
+  margin: 12px 0;
+  font-family: "Cormorant Garamond", serif;
+  font-size: clamp(38px, 8vw, 55px);
+  letter-spacing: 5px;
+  color: var(--gold);
+}
+
+.detective-result p:not(.result-eyebrow) {
+  max-width: 400px;
+  margin: 12px auto;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.result-classification {
+  margin-top: 25px;
+  padding-top: 17px;
+  border-top: 1px solid var(--border);
+  color: var(--red-light);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+/* ANIMATIONS */
+
+@keyframes detectiveAppear {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes detectivePulse {
+  0%,
+  100% {
+    opacity: 0.5;
+    box-shadow: 0 0 5px var(--red-light);
+  }
+
+  50% {
+    opacity: 1;
+    box-shadow: 0 0 15px var(--red-light);
+  }
+}
+
+@keyframes detectiveResultAppear {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+/* MOBILE */
+
+@media (max-width: 600px) {
+  .detective-headquarters {
+    margin: 18px auto;
+    padding: 18px 14px;
+  }
+
+  .detective-hero {
+    padding: 35px 5px 28px;
+  }
+
+  .detective-case-file {
+    padding: 18px 13px;
+  }
+
+  .detective-targets {
+    grid-template-columns: 1fr;
+  }
+
+  .detective-target-card {
+    min-height: 65px;
+  }
+
+  .case-file-heading h2 {
+    font-size: 21px;
+  }
+
+  .result-topline {
+    flex-direction: column;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .detective-headquarters,
+  .detective-live-dot,
+  .detective-result {
+    animation: none;
+  }
+
+  .detective-target-card,
+  .confirm-detective-button {
+    transition: none;
+  }
+}
+
+
+/* =========================================
+   PUBLIC DAY VOTING
+========================================= */
+
+.day-voting-screen {
+    width: min(100%, 760px);
+    margin: 35px auto;
+    padding: 30px 24px;
+    color: var(--text);
+    background:
+        radial-gradient(ellipse at 50% 0%, rgba(128, 20, 35, 0.18), transparent 55%),
+        var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    box-shadow: 0 15px 50px rgba(0, 0, 0, 0.25);
+}
+
+.day-voting-screen[hidden],
+.day-result-screen[hidden],
+.dawn-screen[hidden],
+.game-finished-screen[hidden] {
+    display: none !important;
+}
+
+.day-heading {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.day-eyebrow,
+.finished-eyebrow {
+    color: var(--red-light);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 3px;
+}
+
+.day-heading h2,
+.day-result-screen h2 {
+    margin: 14px 0;
+    color: var(--gold);
+    font-family: "Cormorant Garamond", serif;
+    font-size: clamp(2rem, 6vw, 3rem);
+    letter-spacing: 2px;
+}
+
+#dayRoundLabel {
+    display: inline-block;
+    padding: 8px 18px;
+    color: var(--gold);
+    border: 1px solid var(--border);
+    border-radius: 30px;
+    font-size: 0.8rem;
+    letter-spacing: 2px;
+}
+
+.day-panel,
+.day-progress-panel {
+    margin-top: 24px;
+    padding: 22px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.02);
+}
+
+.day-panel h3,
+.day-progress-panel h3 {
+    margin-bottom: 12px;
+    color: var(--gold);
+    font-size: 1rem;
+    letter-spacing: 1px;
+}
+
+.day-instruction {
+    margin-bottom: 20px;
+    color: var(--muted);
+    font-size: 0.9rem;
+    line-height: 1.7;
+}
+
+.day-vote-targets {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.day-vote-target {
+    min-height: 58px;
+    padding: 14px;
+    color: var(--text);
+    background: var(--background);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    font: inherit;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.day-vote-target:hover:not(:disabled) {
+    border-color: var(--red-light);
+    transform: translateY(-2px);
+}
+
+.day-vote-target.selected {
+    border-color: var(--red-light);
+    background: rgba(220, 20, 60, 0.15);
+    box-shadow: 0 0 0 1px var(--red-light);
+}
+
+.day-vote-target:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+#confirmDayVoteButton {
+    width: 100%;
+    max-width: 360px;
+    min-height: 54px;
+    margin: 22px auto;
+    padding: 14px 20px;
+    color: white;
+    background: var(--red);
+    border: 1px solid var(--red-light);
+    border-radius: 9px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+#confirmDayVoteButton:hover:not(:disabled) {
+    transform: translateY(-2px);
+}
+
+#confirmDayVoteButton:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+#dayVoteStatus {
+    min-height: 25px;
+    color: var(--gold);
+    text-align: center;
+    font-size: 0.9rem;
+}
+
+.day-progress-panel {
+    text-align: left;
+}
+
+#dayVoteProgress {
+    margin: 14px 0;
+    color: var(--muted);
+    font-size: 0.85rem;
+    letter-spacing: 1px;
+}
+
+.vote-progress-track {
+    width: 100%;
+    height: 8px;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 20px;
+}
+
+.vote-progress-fill {
+    width: 0;
+    height: 100%;
+    background: linear-gradient(90deg, var(--red), var(--gold));
+    border-radius: 20px;
+    transition: width 0.35s ease;
+}
+
+.day-vote-players {
+    display: grid;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.day-vote-player {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 15px;
+    background: rgba(255, 255, 255, 0.025);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    color: var(--text);
+    font-size: 0.85rem;
+}
+
+.vote-confirmed {
+    color: #36a878;
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+.vote-pending {
+    color: var(--muted);
+    font-size: 0.75rem;
+}
+
+/* PUBLIC VOTE RESULTS */
+
+.public-vote-results {
+    display: grid;
+    gap: 14px;
+    margin-top: 24px;
+}
+
+.public-vote-results:empty {
+    display: none;
+}
+
+.empty-votes {
+    padding: 18px;
+    color: var(--muted);
+    text-align: center;
+    border: 1px dashed var(--border);
+    border-radius: 12px;
+}
+
+.public-vote-card {
+    padding: 18px;
+    background: rgba(255, 255, 255, 0.025);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    animation: voteCardAppear 0.25s ease;
+}
+
+.public-vote-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.public-vote-target-name {
+    color: var(--text);
+    font-family: "Cormorant Garamond", serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+}
+
+.public-vote-count {
+    color: var(--gold);
+    font-size: 0.9rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.public-vote-voters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.voter-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 7px 12px;
+    color: var(--text);
+    background: rgba(220, 20, 60, 0.12);
+    border: 1px solid rgba(220, 20, 60, 0.3);
+    border-radius: 20px;
+    font-size: 0.8rem;
+}
+
+/* =========================================
+   DAY RESULT
+========================================= */
+
+.day-result-screen {
+    width: min(100%, 650px);
+    margin: 45px auto;
+    padding: 45px 25px;
+    text-align: center;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+}
+
+.day-result-icon {
+    color: var(--gold);
+    font-size: 55px;
+}
+
+.day-result-message {
+    margin-top: 20px;
+    color: var(--text);
+    font-size: 1.05rem;
+    line-height: 1.8;
+}
+
+/* =========================================
+   DAWN SCREEN
+========================================= */
+
+.dawn-screen {
+    width: min(100%, 650px);
+    margin: 45px auto;
+    padding: 55px 25px;
+    text-align: center;
+    background: radial-gradient(circle at center, rgba(212, 175, 55, 0.12), transparent 70%);
+}
+
+.dawn-icon {
+    color: var(--gold);
+    font-size: 65px;
+}
+
+.dawn-eyebrow {
+    margin-top: 20px;
+    color: var(--gold);
+    font-size: 0.75rem;
+    letter-spacing: 4px;
+}
+
+.dawn-screen h2 {
+    margin: 20px 0;
+    color: var(--text);
+    font-family: "Cormorant Garamond", serif;
+    font-size: clamp(2.5rem, 7vw, 4rem);
+}
+
+.dawn-message {
+    color: var(--text);
+    font-size: 1.1rem;
+    line-height: 1.8;
+}
+
+.dawn-divider,
+.finished-divider {
+    width: 80px;
+    height: 2px;
+    margin: 28px auto;
+    background: var(--gold);
+}
+
+.dawn-subtext,
+.finished-subtext {
+    color: var(--muted);
+    font-size: 0.85rem;
+}
+
+/* =========================================
+   GAME FINISHED
+========================================= */
+
+.game-finished-screen {
+    width: min(100%, 650px);
+    margin: 45px auto;
+    padding: 50px 25px;
+    text-align: center;
+    background:
+        radial-gradient(circle at 50% 0%, rgba(128, 20, 35, 0.25), transparent 65%),
+        var(--surface);
+    border: 1px solid rgba(212, 175, 55, 0.35);
+    border-radius: 18px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+    animation: detectiveAppear 0.7s ease both;
+}
+
+.finished-icon {
+    color: var(--gold);
+    font-size: 70px;
+    text-shadow: 0 0 25px rgba(212, 175, 55, 0.25);
+}
+
+.finished-eyebrow {
+    margin-top: 18px;
+}
+
+#winnerTitle {
+    margin: 20px 0;
+    color: var(--gold);
+    font-family: "Cormorant Garamond", serif;
+    font-size: clamp(2.7rem, 8vw, 4.5rem);
+    letter-spacing: 3px;
+}
+
+.winner-message {
+    color: var(--text);
+    font-size: 1rem;
+    line-height: 1.8;
+}
+
+/* REMATCH */
+
+.rematch-button {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    min-width: 210px;
+    margin-top: 28px;
+    padding: 16px 30px;
+    color: white;
+    background: linear-gradient(135deg, #a51d32, #6f1020);
+    border: 1px solid rgba(212, 175, 55, 0.5);
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    cursor: pointer;
+    transition: 0.25s ease;
+}
+
+.rematch-button span {
+    font-size: 22px;
+}
+
+.rematch-button:hover:not(:disabled) {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 30px rgba(165, 29, 50, 0.3);
+}
+
+.rematch-button:disabled {
+    opacity: 0.55;
+    cursor: wait;
+    transform: none;
+}
+
+.rematch-waiting {
+    margin-top: 28px;
+    color: var(--muted);
+    font-size: 0.9rem;
+    font-style: italic;
+}
+
+/* =========================================
+   ANIMATIONS AND RESPONSIVENESS
+========================================= */
+
+@keyframes voteCardAppear {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (max-width: 600px) {
+    .day-voting-screen {
+        margin: 20px auto;
+        padding: 22px 14px;
+    }
+
+    .day-panel,
+    .day-progress-panel {
+        padding: 17px 13px;
+    }
+
+    .day-vote-targets {
+        grid-template-columns: 1fr;
+    }
+
+    .day-vote-player {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .public-vote-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .game-finished-screen {
+        padding: 35px 18px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .public-vote-card,
+    .game-finished-screen {
+        animation: none;
+    }
+
+    .rematch-button,
+    .day-vote-target {
+        transition: none;
+    }
+}
+/* =========================================
+   DETECTIVE INVESTIGATION POPUP
+========================================= */
+
+.investigation-popup {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(0, 0, 0, 0.85);
+    backdrop-filter: blur(8px);
+}
+
+.investigation-popup[hidden] {
+    display: none;
+}
+
+.investigation-popup-card {
+    width: 100%;
+    max-width: 420px;
+    padding: 40px 28px;
+    text-align: center;
+    background: var(--surface);
+    border: 1px solid var(--gold);
+    border-radius: 18px;
+    box-shadow: 0 0 50px rgba(220, 20, 60, 0.2);
+    animation: investigationAppear 0.35s ease;
+}
+
+.investigation-popup-icon {
+    display: block;
+    font-size: 42px;
+    color: var(--gold);
+    margin-bottom: 15px;
+}
+
+.investigation-popup-card h2 {
+    color: var(--gold);
+    font-size: 26px;
+    margin-bottom: 15px;
+}
+
+.investigation-popup-card p {
+    color: var(--text);
+    line-height: 1.7;
+    margin-bottom: 25px;
+}
+
+.investigation-popup-card button {
+    padding: 12px 30px;
+    background: var(--red);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+@keyframes investigationAppear {
+    from {
+        opacity: 0;
+        transform: scale(0.85);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+
+/* =========================================
+   DAY VOTE SKIP BUTTON
+========================================= */
+
+.day-vote-skip {
+    display: block;
+    width: 100%;
+    margin-top: 18px;
+    padding: 15px 20px;
+    border: 1px solid var(--gold);
+    border-radius: 10px;
+    background: transparent;
+    color: var(--gold);
+    font-family: inherit;
+    font-weight: 700;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.day-vote-skip:hover {
+    background: rgba(212, 175, 55, 0.1);
+    transform: translateY(-2px);
+}
+
+.day-vote-skip.selected {
+    background: var(--gold);
+    color: #151515;
+    box-shadow: 0 0 20px rgba(212, 175, 55, 0.2);
+}
+
+.day-vote-skip:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    transform: none;
+}
+
+
+/* =========================================
+   PUBLIC SKIP VOTE CARD
+========================================= */
+
+.public-vote-skip-card {
+    border-color: var(--gold);
+}
+
+.public-vote-skip-card .public-vote-target-name {
+    color: var(--gold);
+}
+
+
+/* =========================================
+   DAY VOTE RESULT POPUP DETAILS
+========================================= */
+
+.day-vote-result-role {
+    margin-top: 15px;
+    padding: 12px;
+    border: 1px solid var(--gold);
+    border-radius: 8px;
+    color: var(--gold) !important;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.day-vote-remaining-mafia {
+    margin: 15px 0 22px;
+    padding: 12px;
+    border-radius: 8px;
+    background: rgba(220, 20, 60, 0.1);
+    color: var(--red-light, #dc143c) !important;
+    font-weight: 700;
+    letter-spacing: 1px;
+    font-size: 14px;
+}
+
+#acknowledgeDayVoteResult:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
